@@ -34,7 +34,6 @@ class SecurityConfig(
             .authorizeRequests()
             .antMatchers(HttpMethod.POST, "/v1/users/forgot-password").permitAll()
             .antMatchers(HttpMethod.POST, "/v1/users/reset-password").permitAll()
-            .antMatchers(HttpMethod.POST, "/v1/auth/ecometro").permitAll()
             .antMatchers(HttpMethod.GET, "/v1/users/basic").permitAll()
             .antMatchers("/v1/processes/clients/**").permitAll()
             .antMatchers("/v1/processes/sellers/**").permitAll()

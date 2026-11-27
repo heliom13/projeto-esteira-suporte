@@ -5,7 +5,6 @@ import onNotification from '../../components/notification/notification'
 import {useAuth} from '../../contexts/AuthContext'
 import {apiLogin} from '../../services/api'
 import {primaryText} from '../../styles/stylesProps'
-import {ECOMETRO_ENTRAR} from './ecometro'
 
 const {Title, Text} = Typography
 
@@ -119,12 +118,6 @@ const Login = () => {
                 <Title level={2} {...primaryText} style={{textAlign: 'center', marginBottom: 24}}>
                     Login
                 </Title>
-                <Button type="primary" size="large" block href={ECOMETRO_ENTRAR} style={{marginBottom: 8}}>
-                    Entrar com o login do EcoMetro
-                </Button>
-                <Text type="secondary" style={{display: 'block', textAlign: 'center', fontSize: 12, marginBottom: 16}}>
-                    Mesmo e-mail e senha do EcoMetro. Ou entre com a conta antiga abaixo.
-                </Text>
                 <Tabs defaultActiveKey="usuario" centered>
                     <Tabs.TabPane tab="👤 Usuário" key="usuario">
                         <LoginForm redirectTo="/" />
