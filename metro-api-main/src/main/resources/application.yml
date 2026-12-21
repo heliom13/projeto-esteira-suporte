@@ -43,6 +43,12 @@ resend:
   api-key: ${RESEND_API_KEY:}
   from-address: ${RESEND_FROM_ADDRESS:Suporte Imobiliário <onboarding@resend.dev>}
 
+# Envio pelo Gmail do Suporte via Google Apps Script (HTTPS; o Render free
+# bloqueia SMTP). Script em scripts/enviar-email-gmail.gs. Vazio = usa o Resend.
+gmail-script:
+  url: ${GMAIL_SCRIPT_URL:}
+  token: ${GMAIL_SCRIPT_TOKEN:}
+
 # Documentacao da API (Swagger) desligada por padrao: em producao ela expunha
 # publicamente o mapa completo das rotas. Para usar localmente: SWAGGER_ENABLED=true
 springdoc:
