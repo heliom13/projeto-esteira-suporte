@@ -21,7 +21,7 @@ extra["springCloudVersion"] = "2021.0.9"
 // (mesmas familias de versao, sem mudanca de API):
 extra["tomcat.version"] = "9.0.118"
 extra["postgresql.version"] = "42.7.7"
-// SDK da Anthropic (assistente de IA) precisa de Kotlin 1.9+ e OkHttp 4.12+
+// Kotlin 1.9 também na biblioteca padrão (o BOM do Spring Boot 2.7 traria a 1.6)
 extra["kotlin.version"] = "1.9.25"
 
 dependencies {
@@ -44,7 +44,6 @@ dependencies {
 
     implementation("commons-io:commons-io:2.16.1")
     // Assistente de IA (Claude) - usado so por codigo Java (src/main/java)
-    implementation("com.anthropic:anthropic-java:3.19.0")
     implementation("io.jsonwebtoken:jjwt:0.9.1")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
 
@@ -57,11 +56,6 @@ dependencies {
 dependencyManagement {
     imports {
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-    }
-    dependencies {
-        // SDK da Anthropic (assistente de IA) precisa do OkHttp 4.12+
-        dependency("com.squareup.okhttp3:okhttp:4.12.0")
-        dependency("com.squareup.okhttp3:logging-interceptor:4.12.0")
     }
 }
 

@@ -11,7 +11,7 @@ import api from "../../services/api";
  * (back-end: POST /v1/assistente/chat, com base no manual da Esteira).
  */
 
-type Mensagem = { papel: "user" | "assistant"; texto: string; erro?: boolean };
+type Mensagem = { papel: "user" | "assistant"; texto: string; erro?: boolean; sugestoes?: string[] };
 
 const PREFIXO_CONVERSA = "assistente-esteira-conversa";
 // A conversa fica presa ao login: outra pessoa na mesma aba não vê o histórico (que pode ter dados de processos).
@@ -165,6 +165,12 @@ const Sugestao = styled.button`
   &:hover { background: ${AZUL}; color: #fff; }
 `;
 
+const Sugestoes = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
 const Rodape = styled.form`
   display: flex;
   gap: 8px;
@@ -214,7 +220,11 @@ const Formatado = ({texto}: { texto: string }) => {
     texto.split("\n").forEach((linha) => {
         const numerada = linha.match(/^\s*\d+[.)]\s+(.*)$/);
         const marcador = linha.match(/^\s*[-*•]\s+(.*)$/);
-        if (numerada || marcador) {
+        const continuacao = lista && !numerada && !marcador && /^\s{2,}\S/.test(linha);
+        if (continuacao) {
+            // Linha recuada logo abaixo de um item: continua o mesmo item (não reinicia a numeração).
+            lista!.itens[lista!.itens.length - 1] += " — " + linha.trim();
+        } else if (numerada || marcador) {
             const tipo = numerada ? "ol" : "ul";
             if (!lista || lista.tipo !== tipo) {
                 fecharLista();
@@ -276,7 +286,8 @@ export const AssistenteFlutuante = () => {
                 .slice(-20)
                 .map(({papel, texto}) => ({papel, texto}));
             const {data} = await api.post("/assistente/chat", {mensagens: historico, pagina: location.pathname});
-            setMensagens((atual) => [...atual, {papel: "assistant", texto: data.resposta}]);
+            const sugestoes = Array.isArray(data.sugestoes) ? data.sugestoes.filter((x: unknown) => typeof x === "string").slice(0, 4) : [];
+            setMensagens((atual) => [...atual, {papel: "assistant", texto: data.resposta, sugestoes}]);
         } catch (e: any) {
             const msg = e?.response?.data?.message
                 || (e?.isNetworkError
@@ -287,6 +298,8 @@ export const AssistenteFlutuante = () => {
             setCarregando(false);
         }
     };
+
+    const ultima = mensagens[mensagens.length - 1];
 
     if (!aberto) {
         return (
@@ -338,14 +351,25 @@ export const AssistenteFlutuante = () => {
 
             <Corpo aria-live="polite">
                 <Bolha $minha={false}><Formatado texto={BOAS_VINDAS}/></Bolha>
-                {mensagens.length === 0 && SUGESTOES.map((s) => (
-                    <Sugestao key={s} type="button" onClick={() => enviar(s)}>{s}</Sugestao>
-                ))}
+                {mensagens.length === 0 && (
+                    <Sugestoes>
+                        {SUGESTOES.map((s) => (
+                            <Sugestao key={s} type="button" onClick={() => enviar(s)}>{s}</Sugestao>
+                        ))}
+                    </Sugestoes>
+                )}
                 {mensagens.map((m, i) => (
                     <Bolha key={i} $minha={m.papel === "user"} $erro={m.erro}>
                         {m.papel === "user" ? m.texto : <Formatado texto={m.texto}/>}
                     </Bolha>
                 ))}
+                {!carregando && ultima?.papel === "assistant" && !!ultima.sugestoes?.length && (
+                    <Sugestoes aria-label="Perguntas sugeridas">
+                        {ultima.sugestoes.map((s) => (
+                            <Sugestao key={s} type="button" onClick={() => enviar(s)}>{s}</Sugestao>
+                        ))}
+                    </Sugestoes>
+                )}
                 {carregando && (
                     <Digitando aria-label="O assistente está escrevendo"><span/><span/><span/></Digitando>
                 )}

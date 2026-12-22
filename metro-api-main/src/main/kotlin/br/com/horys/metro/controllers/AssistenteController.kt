@@ -16,12 +16,13 @@ class AssistenteController(
 ) {
     data class MensagemRequest(val papel: String = "", val texto: String = "")
     data class ChatRequest(val mensagens: List<MensagemRequest> = emptyList(), val pagina: String? = null)
-    data class ChatResponse(val resposta: String)
+    data class ChatResponse(val resposta: String, val sugestoes: List<String> = emptyList())
 
     @PostMapping("/chat")
     fun chat(@RequestBody request: ChatRequest): ChatResponse {
         val historico = request.mensagens.map { AssistenteService.Mensagem(it.papel, it.texto) }
-        return ChatResponse(assistenteService.responder(historico, request.pagina))
+        val r = assistenteService.responder(historico, request.pagina)
+        return ChatResponse(r.texto, r.sugestoes)
     }
 
     @ExceptionHandler(AssistenteService.AssistenteIndisponivelException::class)

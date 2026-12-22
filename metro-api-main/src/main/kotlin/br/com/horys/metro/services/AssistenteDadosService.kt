@@ -1,7 +1,6 @@
 package br.com.horys.metro.services
 
 import br.com.horys.metro.models.User
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Service
@@ -12,7 +11,7 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 /**
- * Consultas SOMENTE LEITURA que o assistente de IA usa para responder com os
+ * Consultas SOMENTE LEITURA que o assistente da Esteira usa para responder com os
  * dados reais da Esteira. Nada aqui grava no banco. Não expõe CPF/CNPJ,
  * dados bancários, PIX nem senhas.
  *
@@ -22,25 +21,8 @@ import java.time.temporal.ChronoUnit
 @Service
 @Transactional(readOnly = true)
 class AssistenteDadosService(
-    private val jdbc: NamedParameterJdbcTemplate,
-    private val objectMapper: ObjectMapper
+    private val jdbc: NamedParameterJdbcTemplate
 ) {
-
-    fun executar(ferramenta: String, entrada: Map<*, *>, usuario: User): String = try {
-        val resultado: Any = when (ferramenta) {
-            "buscar_processos" -> buscarProcessos(entrada, usuario)
-            "detalhar_processo" -> detalharProcesso(texto(entrada, "codigo") ?: "")
-            "resumo_esteira" -> resumoEsteira()
-            "minhas_tarefas" -> minhasTarefas(usuario, entrada["incluir_concluidas"] == true)
-            "buscar_clientes" -> buscarClientes(texto(entrada, "nome") ?: "", usuario)
-            "listar_fluxos" -> listarFluxos()
-            "listar_usuarios" -> listarUsuarios()
-            else -> mapOf("erro" to "Ferramenta desconhecida: $ferramenta")
-        }
-        objectMapper.writeValueAsString(resultado)
-    } catch (e: Exception) {
-        objectMapper.writeValueAsString(mapOf("erro" to "Falha na consulta: ${e.message?.take(200)}"))
-    }
 
     // ---------- Processos ----------
 
@@ -64,25 +46,32 @@ class AssistenteDadosService(
          where p.deleted_at is null
     """.trimIndent()
 
-    private fun buscarProcessos(entrada: Map<*, *>, usuario: User): Map<String, Any?> {
+    fun buscarProcessos(
+        texto: String? = null,
+        status: String = "ATIVO",
+        somenteMeus: Boolean = false,
+        somenteAtrasados: Boolean = false,
+        area: String? = null,
+        usuario: User
+    ): Map<String, Any?> {
         val params = MapSqlParameterSource()
         val sql = StringBuilder(selectProcesso)
 
-        texto(entrada, "texto")?.let {
+        texto?.trim()?.takeIf { it.isNotEmpty() }?.take(100)?.let {
             sql.append(" and (p.code ilike :like or c.name ilike :like)")
             params.addValue("like", "%${it.replace("%", "").replace("_", "")}%")
         }
-        when ((texto(entrada, "status") ?: "ATIVO").uppercase()) {
+        when (status.uppercase()) {
             "ATIVO" -> sql.append(" and p.status = 'ACTIVE'")
             "CONCLUIDO" -> sql.append(" and p.status = 'SOLD'")
             "CANCELADO" -> sql.append(" and p.status = 'CANCELLED'")
             else -> Unit
         }
-        if (entrada["somente_meus"] == true) {
+        if (somenteMeus) {
             sql.append(" and p.user_id = :userId")
             params.addValue("userId", usuario.id)
         }
-        when (texto(entrada, "area")?.lowercase()) {
+        when (area?.lowercase()) {
             "regularizacao" -> sql.append(" and ft.description ilike '%regulariz%'")
             "financiamento" -> sql.append(" and (ft.description is null or ft.description not ilike '%regulariz%')")
             else -> Unit
@@ -90,7 +79,7 @@ class AssistenteDadosService(
         sql.append(" order by p.created_at desc limit 200")
 
         var lista = jdbc.queryForList(sql.toString(), params).map { resumoProcesso(it) }
-        if (entrada["somente_atrasados"] == true) lista = lista.filter { it["atrasado"] == true }
+        if (somenteAtrasados) lista = lista.filter { it["atrasado"] == true }
 
         return mapOf(
             "total_encontrado" to lista.size,
@@ -127,7 +116,7 @@ class AssistenteDadosService(
         ).filterValues { it != null }
     }
 
-    private fun detalharProcesso(codigo: String): Map<String, Any?> {
+    fun detalharProcesso(codigo: String): Map<String, Any?> {
         val chave = codigo.trim()
         if (chave.isEmpty()) return mapOf("erro" to "Informe o código do processo (ex.: 2026-0001).")
         val params = MapSqlParameterSource("codigo", chave)
@@ -187,12 +176,12 @@ class AssistenteDadosService(
         )
     }
 
-    private fun resumoEsteira(): Map<String, Any?> {
+    fun resumoEsteira(): Map<String, Any?> {
         val todos = jdbc.queryForList("$selectProcesso order by p.created_at desc", MapSqlParameterSource())
             .map { resumoProcesso(it) }
         val ativos = todos.filter { it["status"] == "Ativo" }
         val propostas = jdbc.queryForList(
-            "select coalesce(status, 'SEM STATUS') as status, count(*) as qtd from proposals group by 1",
+            "select coalesce(status, 'SEM STATUS') as status, count(*) as qtd from proposals group by coalesce(status, 'SEM STATUS')",
             MapSqlParameterSource()
         ).associate { (it["status"] as String) to it["qtd"] }
 
@@ -210,7 +199,7 @@ class AssistenteDadosService(
 
     // ---------- Tarefas, clientes, fluxos, usuários ----------
 
-    private fun minhasTarefas(usuario: User, incluirConcluidas: Boolean): Map<String, Any?> {
+    fun minhasTarefas(usuario: User, incluirConcluidas: Boolean = false): Map<String, Any?> {
         val filtro = if (incluirConcluidas) "" else " and t.status <> 'DONE'"
         fun consulta(coluna: String) = jdbc.queryForList(
             """
@@ -238,7 +227,7 @@ class AssistenteDadosService(
         )
     }
 
-    private fun buscarClientes(nome: String, usuario: User): Map<String, Any?> {
+    fun buscarClientes(nome: String, usuario: User): Map<String, Any?> {
         if (usuario.role == User.Role.PROCESSOR) {
             return mapOf("erro" to "O perfil Processador não tem acesso ao cadastro de clientes.")
         }
@@ -264,7 +253,7 @@ class AssistenteDadosService(
         return mapOf("total_encontrado" to clientes.size, "clientes" to clientes)
     }
 
-    private fun listarFluxos(): Map<String, Any?> {
+    fun listarFluxos(): Map<String, Any?> {
         val linhas = jdbc.queryForList(
             """
             select f.id, f.description as fluxo, f.status, f.send_message, ft.description as tipo,
@@ -290,15 +279,12 @@ class AssistenteDadosService(
         return mapOf("fluxos" to fluxos)
     }
 
-    private fun listarUsuarios(): Map<String, Any?> = mapOf(
+    fun listarUsuarios(): Map<String, Any?> = mapOf(
         "usuarios" to jdbc.queryForList("select name, role from users order by name", MapSqlParameterSource())
             .map { mapOf("nome" to it["name"], "perfil" to it["role"]) }
     )
 
     // ---------- utilidades ----------
-
-    private fun texto(entrada: Map<*, *>, campo: String): String? =
-        (entrada[campo] as? String)?.trim()?.takeIf { it.isNotEmpty() }?.take(100)
 
     private fun data(valor: Any?): LocalDateTime? = when (valor) {
         is Timestamp -> valor.toLocalDateTime()
