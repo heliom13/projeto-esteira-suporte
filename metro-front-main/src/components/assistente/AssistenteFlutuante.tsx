@@ -19,7 +19,7 @@ const agora = () => new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", min
 const PREFIXO_CONVERSA = "assistente-esteira-conversa";
 // A conversa fica presa ao login: outra pessoa na mesma aba não vê o histórico (que pode ter dados de processos).
 const chaveConversa = () => `${PREFIXO_CONVERSA}-${(localStorage.getItem("token") || "").slice(-24)}`;
-const AZUL = "#4762EA";
+const AZUL = "#007AFF";
 
 const SUGESTOES = [
     "Quais processos estão atrasados?",
@@ -35,8 +35,8 @@ const SUGESTOES_ADMIN = ["📝 Passar uma demanda", "📋 Demandas da equipe", .
 const BOAS_VINDAS =
     "Consulto processos, etapas, atrasos, tarefas e clientes, e explico o passo a passo de qualquer tela da Esteira.";
 
-const AZUL_ESCURO = "#2F45C9";
-const MARINHO = "#1d2b7a";
+const AZUL_ESCURO = "#0060C9";
+const MARINHO = "#1D1D1F";
 const GRADIENTE = `linear-gradient(135deg, ${AZUL} 0%, ${AZUL_ESCURO} 100%)`;
 
 const flutuar = keyframes`
@@ -190,7 +190,7 @@ const AvatarCabecalho = styled.div`
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #52c41a;
+    background: #34C759;
     border: 2px solid ${AZUL_ESCURO};
   }
 `;
@@ -424,16 +424,16 @@ const Boneco = ({tamanho = 72}: { tamanho?: number }) => (
     <svg width={tamanho} height={tamanho} viewBox="0 0 72 72" aria-hidden="true">
         <circle cx="36" cy="36" r="36" fill={AZUL}/>
         <circle cx="36" cy="38" r="22" fill="#ffffff"/>
-        <path d="M14 34a22 22 0 0 1 44 0" fill="none" stroke="#1d2b7a" strokeWidth="4" strokeLinecap="round"/>
-        <rect x="9" y="31" width="8" height="14" rx="4" fill="#1d2b7a"/>
-        <rect x="55" y="31" width="8" height="14" rx="4" fill="#1d2b7a"/>
-        <path d="M59 45c0 8-6 12-14 12" fill="none" stroke="#1d2b7a" strokeWidth="3" strokeLinecap="round"/>
-        <circle cx="44" cy="57" r="3" fill="#1d2b7a"/>
-        <circle cx="28.5" cy="36" r="3.5" fill="#1d2b7a"/>
-        <circle cx="43.5" cy="36" r="3.5" fill="#1d2b7a"/>
+        <path d="M14 34a22 22 0 0 1 44 0" fill="none" stroke="#1D1D1F" strokeWidth="4" strokeLinecap="round"/>
+        <rect x="9" y="31" width="8" height="14" rx="4" fill="#1D1D1F"/>
+        <rect x="55" y="31" width="8" height="14" rx="4" fill="#1D1D1F"/>
+        <path d="M59 45c0 8-6 12-14 12" fill="none" stroke="#1D1D1F" strokeWidth="3" strokeLinecap="round"/>
+        <circle cx="44" cy="57" r="3" fill="#1D1D1F"/>
+        <circle cx="28.5" cy="36" r="3.5" fill="#1D1D1F"/>
+        <circle cx="43.5" cy="36" r="3.5" fill="#1D1D1F"/>
         <circle cx="29.6" cy="34.8" r="1.1" fill="#fff"/>
         <circle cx="44.6" cy="34.8" r="1.1" fill="#fff"/>
-        <path d="M29 45c4 4 10 4 14 0" fill="none" stroke="#1d2b7a" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M29 45c4 4 10 4 14 0" fill="none" stroke="#1D1D1F" strokeWidth="3" strokeLinecap="round"/>
         <circle cx="23" cy="42" r="3" fill="#ffadd2" opacity="0.7"/>
         <circle cx="49" cy="42" r="3" fill="#ffadd2" opacity="0.7"/>
     </svg>

@@ -14,9 +14,9 @@ type Achado = {
 }
 
 const STATUS: Record<string, { txt: string; cor: string }> = {
-    ACTIVE: {txt: 'Ativo', cor: '#00a86b'},
-    SOLD: {txt: 'Concluído', cor: '#4762EA'},
-    CANCELLED: {txt: 'Cancelado', cor: '#e44258'},
+    ACTIVE: {txt: 'Ativo', cor: '#28A745'},
+    SOLD: {txt: 'Concluído', cor: '#007AFF'},
+    CANCELLED: {txt: 'Cancelado', cor: '#FF3B30'},
 }
 
 /**
@@ -61,14 +61,14 @@ export const ProcessSearch = ({basePath = '/processos'}: { basePath?: string }) 
             label: (
                 <div style={{display: 'flex', flexDirection: 'column', lineHeight: 1.35, padding: '2px 0'}}>
                     <div style={{display: 'flex', justifyContent: 'space-between', gap: 8}}>
-                        <strong style={{color: '#4762EA'}}>{a.code || `#${a.id}`}</strong>
+                        <strong style={{color: '#007AFF'}}>{a.code || `#${a.id}`}</strong>
                         <span style={{fontSize: 11, fontWeight: 700, color: st.cor}}>{st.txt}</span>
                     </div>
-                    <span style={{fontSize: 12, color: '#333'}}>
+                    <span style={{fontSize: 12, color: '#1D1D1F'}}>
                         {a.cliente || 'Sem cliente'} · {a.fluxo}
                     </span>
                     {a.etapaAtual ? (
-                        <span style={{fontSize: 11, color: '#8a8f98'}}>📍 {a.etapaAtual}</span>
+                        <span style={{fontSize: 11, color: '#6E6E73'}}>{a.etapaAtual}</span>
                     ) : null}
                 </div>
             ),
@@ -76,7 +76,7 @@ export const ProcessSearch = ({basePath = '/processos'}: { basePath?: string }) 
     })
 
     return (
-        <div style={{padding: '12px 12px 8px'}}>
+        <div>
             <AutoComplete
                 value={texto}
                 options={options}
@@ -88,8 +88,8 @@ export const ProcessSearch = ({basePath = '/processos'}: { basePath?: string }) 
             >
                 <Input
                     allowClear
-                    prefix={<SearchOutlined style={{color: '#4762EA'}}/>}
-                    placeholder="Buscar processo (ex: 2026-0001)"
+                    prefix={<SearchOutlined style={{color: '#8E8E93'}}/>}
+                    placeholder="Buscar processo"
                     onPressEnter={() => {
                         if (achados.length > 0) abrir(achados[0].id)
                     }}

@@ -120,7 +120,7 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                 style={{
                     position: 'relative',
                     overflow: 'hidden',
-                    background: '#4762EA',
+                    background: '#007AFF',
                     color: '#fff',
                     borderRadius: 18,
                     padding: '20px 22px 18px',
@@ -205,7 +205,7 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                 let icone: any = <span style={{width: 7, height: 7, borderRadius: '50%', background: '#fff', display: 'block'}}/>
 
                 if (pendencia) {
-                    cor = '#e44258'; fundo = '#fff6f6'; borda = '#f7d3d8'
+                    cor = '#FF3B30'; fundo = '#fff6f6'; borda = '#f7d3d8'
                     rotulo = 'Pendência'; rotuloBg = '#fde7ea'; rotuloFg = '#c9304a'
                     icone = <IconAlert/>
                 } else if (concluida) {
@@ -213,8 +213,8 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                     rotulo = 'Concluída'; rotuloBg = '#e6f8f0'; rotuloFg = '#0f8a5f'
                     icone = <IconCheck/>
                 } else if (atual) {
-                    cor = '#4762EA'; fundo = '#eef1fe'; borda = '#c9d4fb'
-                    rotulo = 'Você está aqui'; rotuloBg = '#4762EA'; rotuloFg = '#ffffff'
+                    cor = '#007AFF'; fundo = '#eef1fe'; borda = '#c9d4fb'
+                    rotulo = 'Você está aqui'; rotuloBg = '#007AFF'; rotuloFg = '#ffffff'
                     icone = <IconClock/>
                 }
 
@@ -334,7 +334,7 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                             }}
                         >
                             <div style={{
-                                background: '#4762EA', color: '#fff',
+                                background: '#007AFF', color: '#fff',
                                 padding: '14px 16px', display: 'flex', alignItems: 'center',
                                 justifyContent: 'space-between',
                             }}>
@@ -363,7 +363,7 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                                         background: '#eef1fe', border: '1px solid #c9d4fb',
                                         fontSize: 12.5, color: '#2b2f36',
                                     }}>
-                                        <div style={{color: '#4762EA', fontWeight: 800, fontSize: 10.5, marginBottom: 2}}>
+                                        <div style={{color: '#007AFF', fontWeight: 800, fontSize: 10.5, marginBottom: 2}}>
                                             📍 ETAPA ATUAL
                                         </div>
                                         {etapaAtual}
@@ -404,7 +404,7 @@ export const ExternalTimelineComponent = ({steps, titulo, info, codigo, papel}: 
                             position: 'fixed', right: 20, bottom: 20, zIndex: 1001,
                             width: 58, height: 58, borderRadius: '50%', border: 'none',
                             cursor: 'pointer', color: '#fff', fontSize: 28, fontWeight: 800,
-                            background: '#4762EA',
+                            background: '#007AFF',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                         }}
                     >

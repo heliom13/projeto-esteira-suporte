@@ -30,7 +30,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: 'action',
     render: () => (
         <DeleteOutlined
-            style={{color: '#B22222'}}
+            style={{color: '#FF3B30'}}
         />)
   },
 ];

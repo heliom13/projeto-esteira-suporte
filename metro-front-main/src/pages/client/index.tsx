@@ -116,7 +116,7 @@ const Clients = () => {
             render: (r: ClientProps) => (
                 <Space size="middle">
                     <EyeOutlined
-                        style={{color: "#4169E1"}}
+                        style={{color: "#007AFF"}}
                         onClick={() => {
                             setClientId(r.id);
                             setOpenModalView(true);
@@ -124,7 +124,7 @@ const Clients = () => {
                     />
 
                     <EditOutlined
-                        style={{color: "#FF8C00"}}
+                        style={{color: "#FF9500"}}
                         onClick={() => navigate(`atualizar/${r.id}`)}
                     />
                     <Popconfirm

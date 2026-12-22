@@ -131,14 +131,14 @@ const Properties = () => {
             render: (r: ImmobileProps) => (
                 <Space size="middle">
                     <EyeOutlined
-                        style={{color: "#4169E1"}}
+                        style={{color: "#007AFF"}}
                         onClick={() => {
                             setPropertyId(r.id);
                             setOpenModalView(true);
                         }}
                     />
                     <EditOutlined
-                        style={{color: "#FF8C00"}}
+                        style={{color: "#FF9500"}}
                         onClick={() => navigate(`atualizar/${r.id}`)}
                     />
                     <Popconfirm

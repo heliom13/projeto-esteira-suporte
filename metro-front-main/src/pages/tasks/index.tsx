@@ -181,7 +181,7 @@ const Tasks = () => {
             <Row justify="space-between" align="middle">
                 <Col>
                     <Title level={3} {...primaryText}>
-                        ✅ Tarefas
+                        Tarefas
                     </Title>
                 </Col>
                 {isAdmin && (
@@ -194,7 +194,7 @@ const Tasks = () => {
             </Row>
 
             <Tabs defaultActiveKey="mine">
-                <Tabs.TabPane tab="📥 Atribuídas a mim" key="mine">
+                <Tabs.TabPane tab="Atribuídas a mim" key="mine">
                     {mine.length === 0 ? (
                         <Empty description="Nenhuma tarefa atribuída a você" style={{marginTop: 40}}/>
                     ) : (
@@ -251,7 +251,7 @@ const Tasks = () => {
                 </Tabs.TabPane>
 
                 {isAdmin && (
-                    <Tabs.TabPane tab="📤 Atribuídas por mim" key="byMe">
+                    <Tabs.TabPane tab="Atribuídas por mim" key="byMe">
                         {assignedByMe.length === 0 ? (
                             <Empty description="Você ainda não atribuiu nenhuma tarefa" style={{marginTop: 40}}/>
                         ) : (
@@ -303,7 +303,7 @@ const Tasks = () => {
             </Tabs>
 
             <Modal
-                title="➕ Nova tarefa"
+                title="Nova tarefa"
                 visible={modalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={() => form.submit()}
@@ -345,7 +345,7 @@ const Tasks = () => {
             </Modal>
 
             <Modal
-                title="🔁 Transferir tarefa"
+                title="Transferir tarefa"
                 visible={!!transferringTask}
                 onCancel={() => {
                     setTransferringTask(null);

@@ -107,7 +107,7 @@ const Steps = () => {
             render: (r: StepProps) => (
                 <Space size="middle">
                     <EditOutlined
-                        style={{color: "#FF8C00"}}
+                        style={{color: "#FF9500"}}
                         onClick={() => navigate(`atualizar/${r.id}`)}
                     />
                     <Popconfirm
@@ -119,7 +119,7 @@ const Steps = () => {
                         okText="Sim"
                         cancelText="Não"
                     >
-                        <DeleteOutlined style={{color: "#B22222"}}/>
+                        <DeleteOutlined style={{color: "#FF3B30"}}/>
                     </Popconfirm>
                 </Space>
             ),

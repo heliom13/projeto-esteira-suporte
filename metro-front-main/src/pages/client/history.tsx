@@ -45,7 +45,7 @@ const ClientHistory: React.FC<{clientId: string | number}> = ({clientId}) => {
     return (
         <Spin spinning={loading} tip="Carregando...">
             <Text type="secondary" style={{display: "block", marginBottom: 16}}>
-                🔒 Registro histórico — somente leitura, não pode ser editado ou apagado.
+                Registro histórico — somente leitura, não pode ser editado ou apagado.
             </Text>
 
             {!loading && history.length === 0 && (

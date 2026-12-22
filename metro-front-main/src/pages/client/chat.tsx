@@ -58,7 +58,7 @@ const Bubble = styled.div<{$own: boolean}>`
   border-radius: 14px;
   border-bottom-right-radius: ${(p) => (p.$own ? "4px" : "14px")};
   border-bottom-left-radius: ${(p) => (p.$own ? "14px" : "4px")};
-  background: ${(p) => (p.$own ? "#4762EA" : "#fff")};
+  background: ${(p) => (p.$own ? "#007AFF" : "#fff")};
   color: ${(p) => (p.$own ? "#fff" : "#222")};
   box-shadow: 0 1px 2px rgba(0,0,0,0.08);
 `;
@@ -112,7 +112,7 @@ const ClientChat: React.FC<{clientId: string | number}> = ({clientId}) => {
     return (
         <Spin spinning={loading} tip="Carregando...">
             <Text type="secondary" style={{display: "block", marginBottom: 12}}>
-                💬 Anotações internas sobre este cliente — visível para toda a equipe.
+                Anotações internas sobre este cliente — visível para toda a equipe.
             </Text>
             <ChatWrapper>
                 <Messages>

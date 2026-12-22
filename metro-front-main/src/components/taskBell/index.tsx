@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {Badge, Button, Dropdown, List, Typography} from "antd";
+import {Badge, Button, Dropdown, List} from "antd";
 import {CheckSquareOutlined} from "@ant-design/icons";
 import {useNavigate} from "react-router-dom";
 import moment from "moment";
@@ -7,7 +7,6 @@ import "moment/locale/pt-br";
 import {TaskService} from "../../services/task";
 import {useWorkspace} from "../../contexts/WorkspaceContext";
 
-const {Text} = Typography;
 
 type TaskProps = {
     id: number;
@@ -22,7 +21,7 @@ type TaskBellProps = {
     color?: string;
 };
 
-export const TaskBell: React.FC<TaskBellProps> = ({color = "#4096ff"}) => {
+export const TaskBell: React.FC<TaskBellProps> = () => {
     moment.locale("pt-br");
     const navigate = useNavigate();
     const {workspace} = useWorkspace();
@@ -61,36 +60,21 @@ export const TaskBell: React.FC<TaskBellProps> = ({color = "#4096ff"}) => {
     };
 
     const overlay = (
-        <div
-            style={{
-                background: "#fff",
-                borderRadius: 8,
-                boxShadow: "0 4px 20px rgba(0,0,0,0.18)",
-                width: 320,
-                padding: "12px 0",
-            }}
-        >
-            <div style={{padding: "0 16px 8px", borderBottom: "1px solid #f0f0f0"}}>
-                <Text strong>🔔 Novas tarefas atribuídas a você</Text>
-            </div>
+        <div className="ap-notificacoes">
+            <div className="ap-notificacoes-titulo">Novas tarefas para você</div>
             <List
                 dataSource={unseenTasks}
-                style={{maxHeight: 320, overflowY: "auto"}}
+                split={false}
                 renderItem={(task) => (
-                    <List.Item style={{padding: "10px 16px", cursor: "pointer"}} onClick={goToTasks}>
-                        <List.Item.Meta
-                            title={task.title}
-                            description={
-                                <span>
-                                    Por {task.assignedByName} —{" "}
-                                    {moment(task.createdAt).format("DD/MM [às] HH:mm")}
-                                </span>
-                            }
-                        />
-                    </List.Item>
+                    <button type="button" className="ap-notificacao nao-lida" onClick={goToTasks}>
+                        <strong>{task.title}</strong>
+                        <div>
+                            Por {task.assignedByName} · {moment(task.createdAt).format("DD/MM [às] HH:mm")}
+                        </div>
+                    </button>
                 )}
             />
-            <div style={{padding: "8px 16px 0"}}>
+            <div style={{padding: "6px 4px 2px"}}>
                 <Button block onClick={dismiss}>
                     Marcar como visto
                 </Button>
@@ -107,12 +91,11 @@ export const TaskBell: React.FC<TaskBellProps> = ({color = "#4096ff"}) => {
             }}
             placement="bottomRight"
         >
-            <Badge count={unseenTasks.length} style={{backgroundColor: "#ff4d4f"}} offset={[10, 0]}>
+            <Badge count={unseenTasks.length} size="small" offset={[-4, 4]}>
                 <Button
                     icon={<CheckSquareOutlined/>}
-                    type="primary"
                     onClick={goToTasks}
-                    style={{backgroundColor: color, height: "100%", border: "none"}}
+                    aria-label="Tarefas"
                 />
             </Badge>
         </Dropdown>

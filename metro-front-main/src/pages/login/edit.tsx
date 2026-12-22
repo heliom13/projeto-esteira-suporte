@@ -44,7 +44,7 @@ const ForgotPassword = () => {
       {sent ? (
         <div style={{ maxWidth: 360, textAlign: 'center' }}>
           <Title level={3} {...primaryText}>
-            📧 Verifique seu e-mail
+            Verifique seu e-mail
           </Title>
           <Paragraph>
             Se esse e-mail estiver cadastrado, enviamos um link pra

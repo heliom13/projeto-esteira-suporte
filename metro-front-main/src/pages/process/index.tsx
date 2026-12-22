@@ -346,14 +346,14 @@ const Processes = () => {
                 <Space size="middle">
                     <Tooltip title="Chat interno do cliente">
                         <MessageOutlined
-                            style={{color: "#4169E1"}}
+                            style={{color: "#007AFF"}}
                             onClick={() => setChatClient({id: r.client.id, name: r.client.name})}
                         />
                     </Tooltip>
                     {r.status === "SOLD" && !r.existInvoice && (
                         <Tooltip title="Finalizar Processo">
                             <SendOutlined
-                                style={{color: "#4169E1"}}
+                                style={{color: "#007AFF"}}
                                 onClick={() => navigate(`finalizar-processo/${r.id}`)}
                             />
                         </Tooltip>
@@ -361,7 +361,7 @@ const Processes = () => {
                     {r.existInvoice && (
                         <Tooltip title="Nota">
                             <PaperClipOutlined
-                                style={{color: "#4169E1"}}
+                                style={{color: "#007AFF"}}
                                 onClick={() => navigate(`nota/${r.id}`)}
                             />
                         </Tooltip>
@@ -369,7 +369,7 @@ const Processes = () => {
                     {!r.existInvoice && (
                         <Tooltip title="Mudar Etapa">
                             <DoubleRightOutlined
-                                style={{color: "#4169E1"}}
+                                style={{color: "#007AFF"}}
                                 onClick={() => navigate(`mudar-etapa/${r.id}`)}
                             />
                         </Tooltip>
@@ -382,7 +382,7 @@ const Processes = () => {
                         okText="Sim"
                         cancelText="Não"
                     >
-                        <DeleteOutlined style={{color: "#B22222"}}/>
+                        <DeleteOutlined style={{color: "#FF3B30"}}/>
                     </Popconfirm>
                 </Space>
             ),
@@ -471,7 +471,7 @@ const Processes = () => {
                     dataSource={users}/>
             </Modal>
             <Modal
-                title={`💬 Chat Interno — ${chatClient?.name ?? ""}`}
+                title={`Chat Interno — ${chatClient?.name ?? ""}`}
                 visible={!!chatClient}
                 onCancel={() => setChatClient(null)}
                 footer={null}

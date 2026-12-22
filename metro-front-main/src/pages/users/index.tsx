@@ -172,7 +172,7 @@ const Users = () => {
                                 navigate('/usuarios/logs')
                             }}
                         >
-                            🕐 Log de Acessos
+                            Log de Acessos
                         </Button>
                     </Space>
                 </Row>

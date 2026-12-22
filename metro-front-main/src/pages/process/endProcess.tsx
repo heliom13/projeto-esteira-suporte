@@ -125,7 +125,7 @@ const EndProcess = () => {
             title: '',
             render: (r: ComissionProps) => (
                 <DeleteOutlined
-                    style={{color: '#B22222'}}
+                    style={{color: '#FF3B30'}}
                     onClick={() => {
                         if (id) {
                             setComissions(comissions.filter((item) => item.id !== r.id))

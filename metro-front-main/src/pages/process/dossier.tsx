@@ -7,7 +7,7 @@ import api from '../../services/api'
 
 const {Title, Text} = Typography
 
-const COR = '#4762EA'
+const COR = '#007AFF'
 
 const fmt = (d?: string | null) => (d ? moment(d).format('DD/MM/YYYY HH:mm') : '—')
 const fmtDia = (d?: string | null) => (d ? moment(d).format('DD/MM/YYYY') : '—')
@@ -57,7 +57,7 @@ const Campo = ({rotulo, valor}: { rotulo: string; valor: any }) => (
 const LinkDrive = ({url}: { url?: string | null }) =>
     url ? (
         <a href={url} target="_blank" rel="noopener noreferrer" style={{display: 'inline-block', marginTop: 8}}>
-            📁 Abrir pasta no Drive
+            Abrir pasta no Drive
         </a>
     ) : null
 
@@ -175,7 +175,7 @@ const ProcessDossier = () => {
                 <Col xs={24} sm={12} lg={6}>
                     <Card size="small">
                         <Text type="secondary">Em aberto há</Text>
-                        <div style={{fontSize: 22, fontWeight: 700, color: atrasado ? '#e44258' : undefined}}>
+                        <div style={{fontSize: 22, fontWeight: 700, color: atrasado ? '#FF3B30' : undefined}}>
                             {d.diasEmAberto} dias
                         </div>
                         <Text type="secondary" style={{fontSize: 12}}>
@@ -239,17 +239,17 @@ const ProcessDossier = () => {
                                         </div>
                                         {e.motivoImprevisto ? (
                                             <div style={{fontSize: 12.5, marginTop: 6, padding: '6px 9px', borderRadius: 6, background: '#fde7ea', color: '#c9304a'}}>
-                                                ⚠️ {e.motivoImprevisto}
+                                                {e.motivoImprevisto}
                                             </div>
                                         ) : null}
                                         {e.observacao ? (
                                             <div style={{fontSize: 12.5, marginTop: 6, padding: '6px 9px', borderRadius: 6, background: '#f5f6f8', color: '#474a51'}}>
-                                                📝 {e.observacao}
+                                                {e.observacao}
                                             </div>
                                         ) : null}
                                         {(e.anotacoes || []).map((a: any, j: number) => (
                                             <div key={j} style={{fontSize: 12, marginTop: 6, padding: '5px 8px', borderRadius: 6, background: '#fffbe6', border: '1px solid #ffe58f'}}>
-                                                🗒️ {a.conteudo}{' '}
+                                                {a.conteudo}{' '}
                                                 <span style={{color: '#8a8f98'}}>— {a.autor}, {fmt(a.em)}</span>
                                             </div>
                                         ))}
@@ -262,11 +262,11 @@ const ProcessDossier = () => {
 
                 {/* ---------- Partes, links, proposta, faturamento ---------- */}
                 <Col xs={24} lg={9}>
-                    <CardParte titulo="👤 Cliente comprador" p={d.cliente}/>
-                    <CardParte titulo="🤝 Vendedor" p={d.vendedor}/>
+                    <CardParte titulo="Cliente comprador" p={d.cliente}/>
+                    <CardParte titulo="Vendedor" p={d.vendedor}/>
 
                     {d.imovel ? (
-                        <Card size="small" title="🏠 Imóvel" style={{marginBottom: 16}}>
+                        <Card size="small" title="Imóvel" style={{marginBottom: 16}}>
                             <Campo rotulo="Descrição" valor={d.imovel.descricao}/>
                             <Campo rotulo="Endereço" valor={d.imovel.endereco}/>
                             <Campo rotulo="Proprietário" valor={d.imovel.proprietario}/>
@@ -279,11 +279,11 @@ const ProcessDossier = () => {
                         </Card>
                     ) : null}
 
-                    <CardCorretor titulo="🏢 Corretor principal" c={d.corretorPrincipal}/>
-                    <CardCorretor titulo="🏢 Corretor secundário" c={d.corretorSecundario}/>
+                    <CardCorretor titulo="Corretor principal" c={d.corretorPrincipal}/>
+                    <CardCorretor titulo="Corretor secundário" c={d.corretorSecundario}/>
 
                     {links.cliente || links.imovel || links.corretor || d.linkDrive ? (
-                        <Card size="small" title="🔗 Links de acompanhamento" style={{marginBottom: 16}}>
+                        <Card size="small" title="Links de acompanhamento" style={{marginBottom: 16}}>
                             <LinhaLink rotulo="Rastreio do cliente" url={links.cliente}/>
                             <LinhaLink rotulo="Rastreio do vendedor/imóvel" url={links.imovel}/>
                             <LinhaLink rotulo="Rastreio do corretor" url={links.corretor}/>
@@ -292,7 +292,7 @@ const ProcessDossier = () => {
                     ) : null}
 
                     {d.proposta ? (
-                        <Card size="small" title="📄 Proposta" style={{marginBottom: 16}}>
+                        <Card size="small" title="Proposta" style={{marginBottom: 16}}>
                             <Campo rotulo="Tipo" valor={TIPO_PROPOSTA[d.proposta.tipo] || d.proposta.tipo}/>
                             <Campo rotulo="Status" valor={d.proposta.status}/>
                             <Campo rotulo="Criada em" valor={fmtDia(d.proposta.criadaEm)}/>
@@ -300,7 +300,7 @@ const ProcessDossier = () => {
                     ) : null}
 
                     {d.faturamento ? (
-                        <Card size="small" title="💰 Faturamento" style={{marginBottom: 16}}>
+                        <Card size="small" title="Faturamento" style={{marginBottom: 16}}>
                             <Campo rotulo="Nota nº" valor={d.faturamento.numeroNota}/>
                             <Campo rotulo="Valor" valor={dinheiro(d.faturamento.valor)}/>
                             <Campo rotulo="Taxa" valor={dinheiro(d.faturamento.taxa)}/>

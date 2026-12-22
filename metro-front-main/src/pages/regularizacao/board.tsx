@@ -10,22 +10,22 @@ const {Title} = Typography;
 const {TabPane} = Tabs;
 
 const GROUP_COLORS = [
-    '#0073ea', '#9c4ee4', '#ff7575', '#00c875',
-    '#fdab3d', '#e2445c', '#579bfc', '#037f4c',
+    '#007AFF', '#9c4ee4', '#ff7575', '#34C759',
+    '#FF9500', '#e2445c', '#579bfc', '#037f4c',
 ];
 
 const STATUS_MAP: Record<string, { bg: string; label: string }> = {
-    ACTIVE:    { bg: '#fa8c16', label: 'Em Andamento' },
-    SOLD:      { bg: '#52c41a', label: 'Concluído' },
-    CANCELLED: { bg: '#ff4d4f', label: 'Cancelado' },
+    ACTIVE:    { bg: '#FF9500', label: 'Em Andamento' },
+    SOLD:      { bg: '#34C759', label: 'Concluído' },
+    CANCELLED: { bg: '#FF3B30', label: 'Cancelado' },
 };
 
 function getDeadlineColor(createdAt: any, deadline: number, status: string): string {
-    if (status === 'SOLD') return '#0073ea';
+    if (status === 'SOLD') return '#007AFF';
     const days = moment().diff(moment(createdAt), 'days');
-    if (days > deadline)           return '#e44258';
-    if (days > deadline * 0.8)     return '#fdab3d';
-    return '#00c875';
+    if (days > deadline)           return '#FF3B30';
+    if (days > deadline * 0.8)     return '#FF9500';
+    return '#34C759';
 }
 
 type ProcessProps = {
@@ -138,25 +138,25 @@ const RegularizacaoBoard: React.FC = () => {
     return (
         <Spin spinning={loading} tip="Carregando...">
             <Title level={3} {...primaryText}>
-                📋 Board — Regularização
+                Board — Regularização
             </Title>
 
             <Tabs defaultActiveKey="1">
-                <TabPane tab="📊 Resumo" key="1">
+                <TabPane tab="Resumo" key="1">
                     <Row gutter={12} style={{marginBottom: 20}}>
                         <Col xs={12} sm={8} md={6}>
                             <Card
                                 style={{
                                     textAlign: "center",
-                                    borderTop: "3px solid #4762EA",
+                                    borderTop: "3px solid #007AFF",
                                     cursor: "pointer",
                                     background: statusFilter === "total" ? "#f0fdf4" : "#fff",
-                                    border: statusFilter === "total" ? "2px solid #4762EA" : "1px solid #f0f0f0",
+                                    border: statusFilter === "total" ? "2px solid #007AFF" : "1px solid #f0f0f0",
                                     transition: "all 0.3s"
                                 }}
                                 onClick={() => setStatusFilter(statusFilter === "total" ? null : "total")}
                             >
-                                <div style={{fontSize: 28, fontWeight: 700, color: "#4762EA"}}>{stats.total}</div>
+                                <div style={{fontSize: 28, fontWeight: 700, color: "#007AFF"}}>{stats.total}</div>
                                 <div style={{fontSize: 12, color: "#888", marginTop: 4}}>Total de Processos</div>
                             </Card>
                         </Col>
@@ -164,15 +164,15 @@ const RegularizacaoBoard: React.FC = () => {
                             <Card
                                 style={{
                                     textAlign: "center",
-                                    borderTop: "3px solid #fa8c16",
+                                    borderTop: "3px solid #FF9500",
                                     cursor: "pointer",
                                     background: statusFilter === "ativos" ? "#fffbf0" : "#fff",
-                                    border: statusFilter === "ativos" ? "2px solid #fa8c16" : "1px solid #f0f0f0",
+                                    border: statusFilter === "ativos" ? "2px solid #FF9500" : "1px solid #f0f0f0",
                                     transition: "all 0.3s"
                                 }}
                                 onClick={() => setStatusFilter(statusFilter === "ativos" ? null : "ativos")}
                             >
-                                <div style={{fontSize: 28, fontWeight: 700, color: "#fa8c16"}}>{stats.ativos}</div>
+                                <div style={{fontSize: 28, fontWeight: 700, color: "#FF9500"}}>{stats.ativos}</div>
                                 <div style={{fontSize: 12, color: "#888", marginTop: 4}}>Em Andamento</div>
                             </Card>
                         </Col>
@@ -180,15 +180,15 @@ const RegularizacaoBoard: React.FC = () => {
                             <Card
                                 style={{
                                     textAlign: "center",
-                                    borderTop: "3px solid #52c41a",
+                                    borderTop: "3px solid #34C759",
                                     cursor: "pointer",
                                     background: statusFilter === "concluidos" ? "#f6ffed" : "#fff",
-                                    border: statusFilter === "concluidos" ? "2px solid #52c41a" : "1px solid #f0f0f0",
+                                    border: statusFilter === "concluidos" ? "2px solid #34C759" : "1px solid #f0f0f0",
                                     transition: "all 0.3s"
                                 }}
                                 onClick={() => setStatusFilter(statusFilter === "concluidos" ? null : "concluidos")}
                             >
-                                <div style={{fontSize: 28, fontWeight: 700, color: "#52c41a"}}>{stats.concluidos}</div>
+                                <div style={{fontSize: 28, fontWeight: 700, color: "#34C759"}}>{stats.concluidos}</div>
                                 <div style={{fontSize: 12, color: "#888", marginTop: 4}}>Concluídos</div>
                             </Card>
                         </Col>
@@ -196,15 +196,15 @@ const RegularizacaoBoard: React.FC = () => {
                             <Card
                                 style={{
                                     textAlign: "center",
-                                    borderTop: "3px solid #ff4d4f",
+                                    borderTop: "3px solid #FF3B30",
                                     cursor: "pointer",
                                     background: statusFilter === "atrasados" ? "#fef2f2" : "#fff",
-                                    border: statusFilter === "atrasados" ? "2px solid #ff4d4f" : "1px solid #f0f0f0",
+                                    border: statusFilter === "atrasados" ? "2px solid #FF3B30" : "1px solid #f0f0f0",
                                     transition: "all 0.3s"
                                 }}
                                 onClick={() => setStatusFilter(statusFilter === "atrasados" ? null : "atrasados")}
                             >
-                                <div style={{fontSize: 28, fontWeight: 700, color: "#ff4d4f"}}>{stats.atrasados}</div>
+                                <div style={{fontSize: 28, fontWeight: 700, color: "#FF3B30"}}>{stats.atrasados}</div>
                                 <div style={{fontSize: 12, color: "#888", marginTop: 4}}>Atrasados</div>
                             </Card>
                         </Col>
@@ -235,12 +235,12 @@ const RegularizacaoBoard: React.FC = () => {
                     </Card>
                 </TabPane>
 
-                <TabPane tab="📋 Detalhado" key="2">
+                <TabPane tab="Detalhado" key="2">
                     <Row gutter={12} style={{marginBottom: 20}}>
-                        <Col flex={1}><StatCard label="Total de Processos" value={stats.total} color="#4762EA"/></Col>
-                        <Col flex={1}><StatCard label="Em Andamento" value={stats.ativos} color="#fa8c16"/></Col>
-                        <Col flex={1}><StatCard label="Concluídos" value={stats.concluidos} color="#52c41a"/></Col>
-                        <Col flex={1}><StatCard label="Atrasados" value={stats.atrasados} color="#ff4d4f"/></Col>
+                        <Col flex={1}><StatCard label="Total de Processos" value={stats.total} color="#007AFF"/></Col>
+                        <Col flex={1}><StatCard label="Em Andamento" value={stats.ativos} color="#FF9500"/></Col>
+                        <Col flex={1}><StatCard label="Concluídos" value={stats.concluidos} color="#34C759"/></Col>
+                        <Col flex={1}><StatCard label="Atrasados" value={stats.atrasados} color="#FF3B30"/></Col>
                     </Row>
 
                     <Table
@@ -258,7 +258,7 @@ const RegularizacaoBoard: React.FC = () => {
                     />
                 </TabPane>
 
-                <TabPane tab="🗂️ Kanban" key="3">
+                <TabPane tab="Kanban" key="3">
                     <div style={{display: "flex", gap: 16, overflowX: "auto", paddingBottom: 12, alignItems: "flex-start"}}>
                         {Object.entries(kanbanColumns).map(([etapa, items], ci) => {
                             const color = GROUP_COLORS[ci % GROUP_COLORS.length];
@@ -323,7 +323,7 @@ const RegularizacaoBoard: React.FC = () => {
                                                         {p.client?.name || "—"}
                                                     </div>
                                                     <div style={{fontSize: 12, color: "#676879", marginBottom: 8}}>
-                                                        📋 {p.stepCurrent?.flow || "—"}
+                                                        {p.stepCurrent?.flow || "—"}
                                                     </div>
                                                     <div style={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6}}>
                                                         <span style={{background: dlColor, color: "#fff", borderRadius: 4, padding: "2px 8px", fontSize: 11, fontWeight: 600}}>
@@ -350,10 +350,10 @@ const RegularizacaoBoard: React.FC = () => {
 
                     <div style={{display: "flex", gap: 16, flexWrap: "wrap", marginTop: 16}}>
                         {[
-                            {color: "#00c875", label: "No prazo"},
-                            {color: "#fdab3d", label: "Atenção (>80% do prazo)"},
-                            {color: "#e44258", label: "Atrasado"},
-                            {color: "#0073ea", label: "Concluído"},
+                            {color: "#34C759", label: "No prazo"},
+                            {color: "#FF9500", label: "Atenção (>80% do prazo)"},
+                            {color: "#FF3B30", label: "Atrasado"},
+                            {color: "#007AFF", label: "Concluído"},
                         ].map(({color, label}) => (
                             <div key={label} style={{display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#676879"}}>
                                 <span style={{width: 10, height: 10, borderRadius: 2, background: color, display: "inline-block"}}/>

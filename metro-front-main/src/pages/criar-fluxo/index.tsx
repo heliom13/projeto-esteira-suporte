@@ -180,7 +180,7 @@ const SortableStepRow: React.FC<RowProps> = ({
                                 onClick={() => onToggleObs(step)}
                                 title="Observação para o cliente"
                                 type={hasObs ? 'primary' : 'default'}
-                                style={hasObs ? { backgroundColor: '#52c41a', borderColor: '#52c41a' } : undefined}
+                                style={hasObs ? { backgroundColor: '#34C759', borderColor: '#34C759' } : undefined}
                             />
                         </Space>
                     )}
@@ -207,7 +207,7 @@ const SortableStepRow: React.FC<RowProps> = ({
                         </Space>
                     ) : (
                         <Space align="start" style={{ width: '100%' }}>
-                            <Text style={{ fontSize: 12, color: '#595959', flex: 1 }}>📝 {step.observation}</Text>
+                            <Text style={{ fontSize: 12, color: '#595959', flex: 1 }}>{step.observation}</Text>
                             <Space size={4}>
                                 <Button size="small" icon={<EditOutlined />} onClick={() => onToggleObs(step)} title="Editar observação" />
                                 <Button size="small" icon={<CloseOutlined />} onClick={() => onClearObs(step.id)} title="Remover observação" danger />
@@ -406,9 +406,9 @@ const CriarFluxo: React.FC = () => {
             : 'Caixa (CEF)',
         [tipo],
     );
-    const title = tipo === 'bancos-privados' ? '🏦 Fluxo — Bancos Privados'
-        : tipo === 'regularizacao' ? '📋 Fluxo — Regularização'
-        : '🏛️ Fluxo — Caixa (CEF)';
+    const title = tipo === 'bancos-privados' ? 'Fluxo — Bancos Privados'
+        : tipo === 'regularizacao' ? 'Fluxo — Regularização'
+        : 'Fluxo — Caixa (CEF)';
 
     const [phases, setPhases] = useState<Phase[]>(DEFAULT_PHASES);
     const [steps, setSteps] = useState<Step[]>([]);

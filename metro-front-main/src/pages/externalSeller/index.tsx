@@ -57,7 +57,7 @@ const ExternalSaleSeller = () => {
             ) : (
                 <ErrorBoundary><ExternalSeller loading={loading} sellers={seller}/></ErrorBoundary>
             )}
-            {errorMessage && <WarningTitle> Processo não encontrado 😔 </WarningTitle>}
+            {errorMessage && <WarningTitle> Processo não encontrado </WarningTitle>}
         </div>
     )
 }

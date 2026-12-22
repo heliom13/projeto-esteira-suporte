@@ -27,7 +27,7 @@ function getDeadlineDot(step: StepItem, currentOrderStep: number): React.ReactNo
     const deadline = parseInt(step.deadline, 10)
 
     if (step.statusStep === 'UNFORESEEN') {
-        return <DeadlineDot color="#e44258" label="Imprevisto" />
+        return <DeadlineDot color="#FF3B30" label="Imprevisto" />
     }
 
     if (order > currentOrderStep) {
@@ -35,7 +35,7 @@ function getDeadlineDot(step: StepItem, currentOrderStep: number): React.ReactNo
     }
 
     if (order < currentOrderStep) {
-        return <DeadlineDot color="#52c41a" label="Concluída" />
+        return <DeadlineDot color="#34C759" label="Concluída" />
     }
 
     // current step — calcula pelo tempo decorrido
@@ -43,12 +43,12 @@ function getDeadlineDot(step: StepItem, currentOrderStep: number): React.ReactNo
         const started = new Date(step.stepStartedAt)
         const daysElapsed = (Date.now() - started.getTime()) / (1000 * 60 * 60 * 24)
         if (daysElapsed > deadline) {
-            return <DeadlineDot color="#e44258" label={`Atrasada (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
+            return <DeadlineDot color="#FF3B30" label={`Atrasada (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
         }
         if (daysElapsed > deadline * 0.8) {
-            return <DeadlineDot color="#fdab3d" label={`Atenção (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
+            return <DeadlineDot color="#FF9500" label={`Atenção (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
         }
-        return <DeadlineDot color="#52c41a" label={`No prazo (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
+        return <DeadlineDot color="#34C759" label={`No prazo (${Math.floor(daysElapsed)}d de ${deadline}d)`} />
     }
 
     return null
@@ -115,7 +115,7 @@ export const TimelineComponent = ({ steps, process, onNoteClick }: Props) => {
                                     <Badge
                                         count={notesCount}
                                         size="small"
-                                        style={{ backgroundColor: '#52c41a' }}
+                                        style={{ backgroundColor: '#34C759' }}
                                         showZero={false}
                                     >
                                         <MessageOutlined
@@ -125,7 +125,7 @@ export const TimelineComponent = ({ steps, process, onNoteClick }: Props) => {
                                             }}
                                             style={{
                                                 fontSize: 16,
-                                                color: notesCount > 0 ? '#52c41a' : '#bbb',
+                                                color: notesCount > 0 ? '#34C759' : '#bbb',
                                                 cursor: 'pointer',
                                                 transition: 'color 0.2s',
                                             }}

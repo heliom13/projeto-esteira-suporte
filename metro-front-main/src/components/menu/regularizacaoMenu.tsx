@@ -1,41 +1,34 @@
-import {Link} from "react-router-dom";
-import {AnimatedMenu} from "./AnimatedMenu";
+import React from 'react';
+import {
+    CheckSquareOutlined,
+    HistoryOutlined,
+    HomeOutlined,
+    PartitionOutlined,
+    ProfileOutlined,
+    UserOutlined,
+} from '@ant-design/icons';
+import {SecaoMenu} from '../shell/AppShell';
 
-export const RegularizacaoMenu = () => {
-    const menuItems = [
-        {
-            key: "1",
-            label: <Link to="/regularizacao">🏠 Início</Link>,
-        },
-        {
-            key: "2",
-            label: <Link to="/regularizacao/clientes">👤 Clientes</Link>,
-        },
-        {
-            key: "3",
-            label: <Link to="/regularizacao/processos">🔁 Processos</Link>,
-        },
-        {
-            key: "4",
-            label: <Link to="/regularizacao/fluxos">🗂️ Fluxos</Link>,
-        },
-        {
-            key: "6",
-            label: <Link to="/regularizacao/historico">🕐 Histórico</Link>,
-        },
-        {
-            key: "7",
-            label: <Link to="/regularizacao/tarefas">✅ Tarefas</Link>,
-        },
-    ];
-
-    return (
-        <AnimatedMenu theme="light" style={{height: "fit-content"}} mode="inline">
-            {menuItems.map((item) => (
-                <AnimatedMenu.Item key={item.key}>
-                    {item.label}
-                </AnimatedMenu.Item>
-            ))}
-        </AnimatedMenu>
-    );
-};
+// Menu lateral da area Regularizacao.
+export const SECOES_REGULARIZACAO: SecaoMenu[] = [
+    {
+        itens: [
+            {key: "inicio", label: "Início", path: "/regularizacao", icon: <HomeOutlined/>},
+            {key: "tarefas", label: "Tarefas", path: "/regularizacao/tarefas", icon: <CheckSquareOutlined/>},
+        ],
+    },
+    {
+        titulo: "Trabalho",
+        itens: [
+            {key: "processos", label: "Processos", path: "/regularizacao/processos", icon: <ProfileOutlined/>},
+            {key: "clientes", label: "Clientes", path: "/regularizacao/clientes", icon: <UserOutlined/>},
+        ],
+    },
+    {
+        titulo: "Configuração",
+        itens: [
+            {key: "fluxos", label: "Fluxos", path: "/regularizacao/fluxos", icon: <PartitionOutlined/>},
+            {key: "historico", label: "Histórico", path: "/regularizacao/historico", icon: <HistoryOutlined/>},
+        ],
+    },
+];

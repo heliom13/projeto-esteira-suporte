@@ -120,7 +120,7 @@ const Seller = () => {
             render: (r: SellerProps) => (
                 <Space size="middle">
                     <EditFilled
-                        style={{color: "#FF8C00"}}
+                        style={{color: "#FF9500"}}
                         onClick={() => navigate(`atualizar/${r.id}`)}
                     />
                     <Popconfirm

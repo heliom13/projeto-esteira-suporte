@@ -1,12 +1,12 @@
 import {useEffect, useState} from 'react'
-import {Button, Form, Input, Tabs, Typography} from 'antd'
+import {Button, Form, Input, Typography} from 'antd'
+import {LockOutlined, MailOutlined, ThunderboltFilled} from '@ant-design/icons'
 import {Link, useNavigate} from 'react-router-dom'
 import onNotification from '../../components/notification/notification'
 import {useAuth} from '../../contexts/AuthContext'
 import {apiLogin} from '../../services/api'
-import {primaryText} from '../../styles/stylesProps'
 
-const {Title, Text} = Typography
+const {Text} = Typography
 
 const LoginForm = ({redirectTo}: {redirectTo: string}) => {
     const navigate = useNavigate()
@@ -61,20 +61,20 @@ const LoginForm = ({redirectTo}: {redirectTo: string}) => {
     }
 
     return (
-        <Form onFinish={onFinish} autoComplete="off" layout="vertical">
+        <Form onFinish={onFinish} autoComplete="off" layout="vertical" requiredMark={false}>
             <Form.Item
                 label="E-mail"
                 name="mail"
                 rules={[{required: true}, {type: 'email'}]}
             >
-                <Input/>
+                <Input prefix={<MailOutlined style={{color: '#AEAEB2'}}/>} placeholder="nome@empresa.com" autoComplete="username"/>
             </Form.Item>
             <Form.Item
                 label="Senha"
                 name="password"
                 rules={[{required: true, message: 'Por favor, digite a senha!'}]}
             >
-                <Input.Password/>
+                <Input.Password prefix={<LockOutlined style={{color: '#AEAEB2'}}/>} placeholder="Senha" autoComplete="current-password"/>
             </Form.Item>
             <Form.Item>
                 <Button type="primary" htmlType="submit" block loading={entrando}>
@@ -86,14 +86,90 @@ const LoginForm = ({redirectTo}: {redirectTo: string}) => {
                     </Text>
                 ) : null}
             </Form.Item>
-            <Link to="/redefinir-senha">
-                <Text>Esqueci a senha</Text>
+            <Link to="/redefinir-senha" className="lg-esqueci">
+                Esqueci a senha
             </Link>
         </Form>
     )
 }
 
+const CSS_LOGIN = `
+.lg-pagina {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background:
+        radial-gradient(900px 600px at 15% 10%, rgba(90, 200, 250, .22), transparent 60%),
+        radial-gradient(800px 600px at 90% 95%, rgba(0, 122, 255, .16), transparent 60%),
+        #F5F5F7;
+}
+.lg-cartao {
+    width: 100%;
+    max-width: 400px;
+    padding: 36px 36px 28px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .22), 0 0 0 .5px rgba(0, 0, 0, .08);
+    animation: lg-entra .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.lg-icone {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 30px;
+    background: linear-gradient(160deg, #5AC8FA, #007AFF);
+    box-shadow: 0 10px 24px -8px rgba(0, 122, 255, .6), inset 0 .5px 0 rgba(255, 255, 255, .45);
+}
+.lg-titulo { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -.025em; color: #1D1D1F; }
+.lg-sub { text-align: center; color: #6E6E73; font-size: 14px; margin: 4px 0 22px; }
+.lg-seg {
+    display: flex;
+    padding: 2px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    background: rgba(120, 120, 128, .12);
+}
+.lg-seg button {
+    flex: 1;
+    height: 30px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #1D1D1F;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+.lg-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05); font-weight: 600; }
+.lg-aviso {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 149, 0, .12);
+    color: #9A5200;
+    font-size: 13px;
+}
+.lg-cartao .ant-input-affix-wrapper, .lg-cartao .ant-input { height: 42px; }
+.lg-cartao .ant-input-affix-wrapper .ant-input { height: auto; }
+.lg-cartao .ant-btn-primary { height: 42px; font-size: 15px; border-radius: 11px; }
+.lg-esqueci { display: block; text-align: center; font-size: 13px; }
+.lg-rodape { text-align: center; color: #AEAEB2; font-size: 12px; margin-top: 18px; }
+@keyframes lg-entra { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .lg-cartao { animation: none; } }
+`
+
 const Login = () => {
+    const [modo, setModo] = useState<'usuario' | 'administrador'>('usuario')
+
     // Acorda o servidor e o banco assim que a tela de login abre, enquanto a
     // pessoa ainda digita: quando ela clicar em "Entrar" a conexao ja esta pronta.
     // O resultado e ignorado (requisicao "no-cors": so precisa chegar ao servidor);
@@ -104,39 +180,28 @@ const Login = () => {
     }, [])
 
     return (
-        <div
-            style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: '#B3D3E2',
-                width: '100%',
-                height: '100%',
-            }}
-        >
-            <div style={{background: '#fff', borderRadius: 8, padding: '32px 40px', minWidth: 360, boxShadow: '0 2px 16px rgba(0,0,0,0.10)'}}>
-                <Title level={2} {...primaryText} style={{textAlign: 'center', marginBottom: 24}}>
-                    Login
-                </Title>
-                <Tabs defaultActiveKey="usuario" centered>
-                    <Tabs.TabPane tab="👤 Usuário" key="usuario">
-                        <LoginForm redirectTo="/" />
-                    </Tabs.TabPane>
-                    <Tabs.TabPane tab="🔐 Administrador" key="administrador">
-                        <div style={{
-                            background: '#fff7e6',
-                            border: '1px solid #ffd591',
-                            borderRadius: 6,
-                            padding: '8px 12px',
-                            marginBottom: 16,
-                            fontSize: 13,
-                            color: '#874d00'
-                        }}>
-                            Acesso restrito. Somente administradores podem criar e gerenciar contas de usuários.
-                        </div>
-                        <LoginForm redirectTo="/usuarios" />
-                    </Tabs.TabPane>
-                </Tabs>
+        <div className="lg-pagina">
+            <style>{CSS_LOGIN}</style>
+            <div className="lg-cartao">
+                <div className="lg-icone"><ThunderboltFilled/></div>
+                <div className="lg-titulo">Entrar na Esteira</div>
+                <div className="lg-sub">Suporte Imobiliário</div>
+                <div className="lg-seg" role="tablist">
+                    <button type="button" role="tab" aria-selected={modo === 'usuario'}
+                            className={modo === 'usuario' ? 'on' : ''} onClick={() => setModo('usuario')}>
+                        Usuário
+                    </button>
+                    <button type="button" role="tab" aria-selected={modo === 'administrador'}
+                            className={modo === 'administrador' ? 'on' : ''} onClick={() => setModo('administrador')}>
+                        Administrador
+                    </button>
+                </div>
+                {modo === 'administrador' ? (
+                    <div className="lg-aviso">
+                        Acesso restrito. Somente administradores podem criar e gerenciar contas de usuários.
+                    </div>
+                ) : null}
+                <LoginForm key={modo} redirectTo={modo === 'usuario' ? '/' : '/usuarios'}/>
             </div>
         </div>
     )

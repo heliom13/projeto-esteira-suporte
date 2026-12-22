@@ -51,7 +51,7 @@ const Property = (id: any) => {
             <Title
                 level={3}
                 style={{
-                    color: "#4762EA",
+                    color: "#007AFF",
                     textAlign: "center",
                 }}
             >

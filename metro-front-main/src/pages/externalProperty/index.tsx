@@ -55,7 +55,7 @@ const ExternalProcessProperty = () => {
             ) : (
                 <ErrorBoundary><ExternalProperty loading={loading} property={property}/></ErrorBoundary>
             )}
-            {errorMessage && <WarningTitle> Processo não encontrado 😔 </WarningTitle>}
+            {errorMessage && <WarningTitle> Processo não encontrado </WarningTitle>}
         </div>
     )
 }

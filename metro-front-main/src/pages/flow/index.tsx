@@ -70,14 +70,14 @@ const Flows = () => {
             render: (r: FlowProps) => (
                 <Space size="middle">
                     <EyeOutlined
-                        style={{color: "#4169E1"}}
+                        style={{color: "#007AFF"}}
                         onClick={() => {
                             setIdFlow(r.id);
                             setOpenModalView(true);
                         }}
                     />
                     <EditOutlined
-                        style={{color: "#FF8C00"}}
+                        style={{color: "#FF9500"}}
                         onClick={() => navigate(`atualizar/${r.id}`)}
                     />
                 </Space>

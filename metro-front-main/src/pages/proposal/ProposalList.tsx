@@ -102,7 +102,7 @@ const ProposalList: React.FC = () => {
             title: 'Editar',
             render: (r: ProposalRow) => (
                 <EditOutlined
-                    style={{ color: '#FF8C00' }}
+                    style={{ color: '#FF9500' }}
                     onClick={() => navigate(`/propostas/cadastrar/${r.proposal?.id}`)}
                 />
             ),

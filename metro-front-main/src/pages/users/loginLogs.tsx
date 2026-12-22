@@ -49,10 +49,10 @@ const LoginLogs = () => {
                 Voltar
             </Button>
             <Title level={3} {...primaryText}>
-                🕐 Log de Acessos
+                Log de Acessos
             </Title>
             <Text type="secondary" style={{display: "block", marginBottom: 16}}>
-                🔒 Registro histórico de logins — somente leitura, não pode ser editado ou apagado.
+                Registro histórico de logins — somente leitura, não pode ser editado ou apagado.
             </Text>
             <Table
                 rowKey={(r, index) => `${r.userEmail}-${r.createdAt}-${index}`}

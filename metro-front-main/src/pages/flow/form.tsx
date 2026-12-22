@@ -110,7 +110,7 @@ const FlowForm = () => {
     const navigate = useNavigate()
     const {workspace} = useWorkspace()
     const bancosPath = workspace === "regularizacao" ? "/regularizacao/fluxos" : "/bancos"
-    const addStepAccent = workspace === "regularizacao" ? "#52c41a" : "#4762EA"
+    const addStepAccent = workspace === "regularizacao" ? "#34C759" : "#007AFF"
     const addStepAccentDark = workspace === "regularizacao" ? "#237804" : "#2541b2"
 
     const optionsSteps = steps
@@ -276,7 +276,7 @@ const FlowForm = () => {
             title: '',
             render: (r: StepOrderProps) => (
                 <DeleteOutlined
-                    style={{color: '#B22222'}}
+                    style={{color: '#FF3B30'}}
                     onClick={() => {
                         if (id) {
                             setStepsOrder(
@@ -516,7 +516,7 @@ const FlowForm = () => {
             </Button>
 
             <Modal
-                title="✨ Novo Passo"
+                title="Novo Passo"
                 visible={newStepModalOpen}
                 onCancel={() => {
                     setNewStepModalOpen(false)

@@ -28,7 +28,7 @@ const ExternalSeller = ({loading, sellers}) => {
     }, [main?.saleId])
 
     if (loading) return <Spinner/>
-    if (!main) return <WarningText> Nenhum processo encontrado 😔 </WarningText>
+    if (!main) return <WarningText> Nenhum processo encontrado </WarningText>
 
     if (carregandoEtapas) {
         return (

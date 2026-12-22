@@ -1,145 +1,62 @@
-import React, { ReactNode } from 'react';
-import { AppstoreOutlined, LogoutOutlined } from '@ant-design/icons';
-import { Menu } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { AnimatedMenu } from './AnimatedMenu';
-import ProcessSearch from '../processSearch/ProcessSearch';
+import React from 'react';
+import {
+    BankOutlined,
+    CheckSquareOutlined,
+    FileTextOutlined,
+    FolderOutlined,
+    HistoryOutlined,
+    HomeOutlined,
+    PartitionOutlined,
+    ProfileOutlined,
+    ShopOutlined,
+    TeamOutlined,
+    ThunderboltOutlined,
+    UserOutlined,
+} from '@ant-design/icons';
+import {SecaoMenu} from '../shell/AppShell';
 
-type MenuItem = {
-    key: string;
-    label: ReactNode;
-    icon?: ReactNode;
-    roles: string[];
-    children?: MenuItem[];
-};
+const TODOS = ["ADMIN", "ANALYST", "PROCESSOR", "SECRETARY"];
 
-export const SideMenu = () => {
-    const navigate = useNavigate();
-    const {hasAnyRole, logout} = useAuth();
-
-    const menuItems: MenuItem[] = [
-        {
-            key: "0",
-            label: <Link to={"esteira"}>⚡ Esteira de Processos</Link>,
-            icon: <AppstoreOutlined />,
-            roles: ["ADMIN", "ANALYST", "PROCESSOR", "SECRETARY"]
-        },
-        {
-            key: "1",
-            label: (
-                <Link to={"cliente-comprador"}>👤 Cadastro de Cliente</Link>
-            ),
-            roles: ["ADMIN", "ANALYST", "SECRETARY"]
-        },
-        {
-            key: "2",
-            label: <Link to={"cliente-vendedor"}>🏠 Cadastro de Imóveis</Link>,
-            roles: ["ADMIN", "ANALYST", "SECRETARY"]
-        },
-        {
-            key: "3",
-            label: <Link to={"imobiliaria"}>🏢 Imobiliária/Corretor</Link>,
-            roles: ["ADMIN", "ANALYST", "SECRETARY"]
-        },
-        {
-            key: "4",
-            label: <Link to={"propostas"}>📄 Propostas</Link>,
-            roles: ["ADMIN", "ANALYST"]
-        },
-        {
-            key: "5",
-            label: <Link to={"processos"}>🔁 Processos</Link>,
-            roles: ["ADMIN", "ANALYST", "PROCESSOR"]
-        },
-        {
-            key: "criar-fluxo",
-            label: "🗂️ Fluxo",
-            roles: ["ADMIN", "ANALYST"],
-            children: [
-                {
-                    key: "criar-fluxo-privados",
-                    label: <Link to={"criar-fluxo/bancos-privados"}>🏦 Bancos Privados</Link>,
-                    roles: ["ADMIN", "ANALYST"],
-                },
-                {
-                    key: "criar-fluxo-caixa",
-                    label: <Link to={"criar-fluxo/caixa"}>🏛️ Caixa</Link>,
-                    roles: ["ADMIN", "ANALYST"],
-                },
-                // Regularizacao saiu daqui: tem setor proprio (menu Regularizacao > Fluxos)
-            ],
-        },
-        {
-            key: "8",
-            label: <Link to={"documentos"}>📁 Documentos</Link>,
-            roles: ["ADMIN"]
-        },
-        {
-            key: "9",
-            label: <Link to={"usuarios"}>👥 Usuários</Link>,
-            roles: ["ADMIN"]
-        },
-        {
-            key: "12",
-            label: <Link to={"historico"}>🕐 Histórico</Link>,
-            roles: ["ADMIN", "ANALYST", "PROCESSOR", "SECRETARY"]
-        },
-        {
-            key: "13",
-            label: <Link to={"tarefas"}>✅ Tarefas</Link>,
-            roles: ["ADMIN", "ANALYST", "PROCESSOR", "SECRETARY"]
-        },
-        {
-            key: "10",
-            label: (
-                <span
-                    onClick={() => {
-                        localStorage.removeItem("token");
-                        logout()
-                        navigate("login");
-                    }}
-                >
-          🚪 Sair
-        </span>
-            ),
-            icon: <LogoutOutlined/>,
-            roles: ["ADMIN", "SECRETARY", "ANALYST", "PROCESSOR"]
-        },
-    ];
-
-    const renderItem = (item: MenuItem) => {
-        if (!hasAnyRole(item.roles)) return null;
-
-        if (item.children) {
-            return (
-                <Menu.SubMenu key={item.key} title={item.label} icon={item.icon}>
-                    {item.children
-                        .filter(child => hasAnyRole(child.roles))
-                        .map(child => (
-                            <Menu.Item key={child.key}>{child.label}</Menu.Item>
-                        ))}
-                </Menu.SubMenu>
-            );
-        }
-
-        return (
-            <Menu.Item key={item.key} icon={item.icon}>
-                {item.label}
-            </Menu.Item>
-        );
-    };
-
-    return (
-        <>
-            {hasAnyRole(["ADMIN", "ANALYST", "PROCESSOR"]) ? <ProcessSearch/> : null}
-            <AnimatedMenu
-                theme={"light"}
-                style={{height: "fit-content"}}
-                mode="inline"
-            >
-                {menuItems.map(renderItem)}
-            </AnimatedMenu>
-        </>
-    );
-};
+// Menu lateral da area Financiamento, agrupado em secoes como no macOS.
+// Os papeis (roles) de cada item sao os mesmos de antes.
+export const SECOES_FINANCIAMENTO: SecaoMenu[] = [
+    {
+        itens: [
+            {key: "esteira", label: "Esteira de Processos", path: "/esteira", icon: <ThunderboltOutlined/>, roles: TODOS},
+            {key: "tarefas", label: "Tarefas", path: "/tarefas", icon: <CheckSquareOutlined/>, roles: TODOS},
+        ],
+    },
+    {
+        titulo: "Trabalho",
+        itens: [
+            {key: "processos", label: "Processos", path: "/processos", icon: <ProfileOutlined/>, roles: ["ADMIN", "ANALYST", "PROCESSOR"]},
+            {key: "propostas", label: "Propostas", path: "/propostas", icon: <FileTextOutlined/>, roles: ["ADMIN", "ANALYST"]},
+        ],
+    },
+    {
+        titulo: "Cadastros",
+        itens: [
+            {key: "clientes", label: "Clientes", path: "/cliente-comprador", icon: <UserOutlined/>, roles: ["ADMIN", "ANALYST", "SECRETARY"]},
+            {key: "imoveis", label: "Imóveis", path: "/cliente-vendedor", icon: <HomeOutlined/>, roles: ["ADMIN", "ANALYST", "SECRETARY"]},
+            {key: "imobiliaria", label: "Imobiliária/Corretor", path: "/imobiliaria", icon: <ShopOutlined/>, roles: ["ADMIN", "ANALYST", "SECRETARY"]},
+        ],
+    },
+    {
+        titulo: "Configuração",
+        itens: [
+            {
+                key: "criar-fluxo",
+                label: "Fluxos",
+                icon: <PartitionOutlined/>,
+                roles: ["ADMIN", "ANALYST"],
+                children: [
+                    {key: "criar-fluxo-privados", label: "Bancos Privados", path: "/criar-fluxo/bancos-privados", icon: <BankOutlined/>, roles: ["ADMIN", "ANALYST"]},
+                    {key: "criar-fluxo-caixa", label: "Caixa", path: "/criar-fluxo/caixa", icon: <BankOutlined/>, roles: ["ADMIN", "ANALYST"]},
+                ],
+            },
+            {key: "documentos", label: "Documentos", path: "/documentos", icon: <FolderOutlined/>, roles: ["ADMIN"]},
+            {key: "usuarios", label: "Usuários", path: "/usuarios", icon: <TeamOutlined/>, roles: ["ADMIN"]},
+            {key: "historico", label: "Histórico", path: "/historico", icon: <HistoryOutlined/>, roles: TODOS},
+        ],
+    },
+];

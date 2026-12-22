@@ -163,7 +163,7 @@ const ClientForm = () => {
                                 <Button
                                     type="text"
                                     size="small"
-                                    icon={copied ? <CheckOutlined style={{ color: '#52c41a' }} /> : <CopyOutlined />}
+                                    icon={copied ? <CheckOutlined style={{ color: '#34C759' }} /> : <CopyOutlined />}
                                     onClick={handleCopy}
                                     style={{ border: 'none', padding: 0 }}
                                 >
@@ -359,13 +359,13 @@ const ClientForm = () => {
 
             {params.id ? (
                 <Tabs defaultActiveKey="dados">
-                    <Tabs.TabPane tab="📋 Dados" key="dados">
+                    <Tabs.TabPane tab="Dados" key="dados">
                         {dadosPane}
                     </Tabs.TabPane>
-                    <Tabs.TabPane tab="🕐 Histórico" key="historico">
+                    <Tabs.TabPane tab="Histórico" key="historico">
                         <ClientHistory clientId={params.id}/>
                     </Tabs.TabPane>
-                    <Tabs.TabPane tab="💬 Chat Interno" key="chat">
+                    <Tabs.TabPane tab="Chat Interno" key="chat">
                         <ClientChat clientId={params.id}/>
                     </Tabs.TabPane>
                 </Tabs>

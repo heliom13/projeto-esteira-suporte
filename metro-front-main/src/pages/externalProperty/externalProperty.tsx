@@ -27,7 +27,7 @@ const ExternalProperty = ({loading, property}) => {
     }, [main?.processId])
 
     if (loading) return <Spinner/>
-    if (!main) return <WarningText> Nenhum processo encontrado 😔 </WarningText>
+    if (!main) return <WarningText> Nenhum processo encontrado </WarningText>
 
     if (carregandoEtapas) {
         return (

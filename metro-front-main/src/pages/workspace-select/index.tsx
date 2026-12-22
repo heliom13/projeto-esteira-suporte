@@ -32,11 +32,12 @@ const OPTIONS: Opcao[] = [
         icon: <BankOutlined/>,
         recursos: ["Clientes", "Imóveis", "Propostas", "Processos"],
         cores: {
-            "--cor": "#4762ea",
-            "--cor-escura": "#2f47c9",
-            "--cor-clara": "#eef1fd",
-            "--sombra": "rgba(71, 98, 234, .38)",
-            "--brilho": "rgba(71, 98, 234, .10)",
+            "--cor": "#007AFF",
+            "--cor-grad": "#5AC8FA",
+            "--cor-escura": "#0060C9",
+            "--cor-clara": "rgba(0, 122, 255, .10)",
+            "--sombra": "rgba(0, 122, 255, .40)",
+            "--brilho": "rgba(0, 122, 255, .08)",
         } as CSSProperties,
     },
     {
@@ -46,11 +47,12 @@ const OPTIONS: Opcao[] = [
         icon: <FileProtectOutlined/>,
         recursos: ["Clientes", "Processos", "Fluxos", "Tarefas"],
         cores: {
-            "--cor": "#22a565",
-            "--cor-escura": "#16804c",
-            "--cor-clara": "#e8f7ef",
-            "--sombra": "rgba(34, 165, 101, .38)",
-            "--brilho": "rgba(34, 165, 101, .10)",
+            "--cor": "#28A745",
+            "--cor-grad": "#5BD679",
+            "--cor-escura": "#1E7E34",
+            "--cor-clara": "rgba(52, 199, 89, .13)",
+            "--sombra": "rgba(40, 167, 69, .40)",
+            "--brilho": "rgba(52, 199, 89, .08)",
         } as CSSProperties,
     },
 ];
@@ -64,24 +66,25 @@ const CSS = `
     align-items: center;
     justify-content: center;
     padding: 48px 16px;
-    background: #f4f6fd;
+    background: #F5F5F7;
 }
 .ws-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(70px);
-    opacity: .6;
+    filter: blur(90px);
+    opacity: .45;
     pointer-events: none;
     animation: ws-flutua 18s ease-in-out infinite alternate;
 }
-.ws-blob-1 { width: 440px; height: 440px; background: #c9d2fb; top: -140px; left: -120px; }
-.ws-blob-2 { width: 400px; height: 400px; background: #c4ecd7; bottom: -150px; right: -100px; animation-delay: -6s; }
-.ws-blob-3 { width: 260px; height: 260px; background: #dde3ff; top: 38%; left: 62%; animation-duration: 24s; }
+.ws-blob-1 { width: 440px; height: 440px; background: #B9E2FB; top: -140px; left: -120px; }
+.ws-blob-2 { width: 400px; height: 400px; background: #C6EFD0; bottom: -150px; right: -100px; animation-delay: -6s; }
+.ws-blob-3 { width: 260px; height: 260px; background: #D6E6FF; top: 38%; left: 62%; animation-duration: 24s; }
 .ws-pontos {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgba(71, 98, 234, .13) 1px, transparent 1px);
+    display: none;
+    background-image: none;
     background-size: 22px 22px;
     -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
     mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
@@ -99,15 +102,16 @@ const CSS = `
 .ws-logo { animation: ws-desce .7s cubic-bezier(.2, .8, .2, 1) backwards; }
 .ws-ola {
     margin: 22px 0 4px;
-    color: #1d2a6b;
-    font-size: 26px;
+    color: #1D1D1F;
+    font-size: 32px;
     font-weight: 700;
+    letter-spacing: -.028em;
     animation: ws-sobe .7s .1s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 .ws-sub {
     margin-bottom: 36px;
-    color: #6b7393;
-    font-size: 15px;
+    color: #6E6E73;
+    font-size: 17px;
     animation: ws-sobe .7s .18s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 .ws-cartoes {
@@ -128,14 +132,14 @@ const CSS = `
     flex-direction: column;
     align-items: flex-start;
     padding: 28px 26px 24px;
-    border: 1px solid rgba(29, 42, 107, .08);
-    border-radius: 20px;
+    border: 0;
+    border-radius: 22px;
     background: #fff;
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(20, 30, 80, .04), 0 8px 24px rgba(20, 30, 80, .06);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px -10px rgba(0, 0, 0, .12);
     transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(0);
     transition: transform .2s ease-out, box-shadow .3s ease, border-color .3s ease, opacity .3s ease;
     animation: ws-entra .7s cubic-bezier(.2, .8, .2, 1) backwards;
@@ -153,6 +157,7 @@ const CSS = `
 }
 .ws-cartao::after {
     content: "";
+    display: none;
     position: absolute;
     top: 0;
     left: 0;
@@ -165,7 +170,7 @@ const CSS = `
 }
 .ws-cartao:hover, .ws-cartao:focus-visible {
     border-color: transparent;
-    box-shadow: 0 22px 44px -16px var(--sombra), 0 2px 6px rgba(20, 30, 80, .05);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 26px 50px -18px var(--sombra), 0 2px 6px rgba(0, 0, 0, .04);
     transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px);
 }
 .ws-cartao:hover::before, .ws-cartao:focus-visible::before { opacity: 1; }
@@ -184,8 +189,8 @@ const CSS = `
     place-items: center;
     width: 64px;
     height: 64px;
-    border-radius: 18px;
-    background: var(--cor);
+    border-radius: 15px;
+    background: linear-gradient(160deg, var(--cor-grad), var(--cor));
     color: #fff;
     font-size: 30px;
     box-shadow: 0 12px 24px -10px var(--sombra);
@@ -224,13 +229,14 @@ const CSS = `
 .ws-titulo {
     position: relative;
     margin: 18px 0 6px;
-    color: #1d2a6b;
+    color: #1D1D1F;
     font-size: 22px;
     font-weight: 700;
+    letter-spacing: -.02em;
 }
 .ws-desc {
     position: relative;
-    color: #6b7393;
+    color: #6E6E73;
     font-size: 14px;
     line-height: 1.55;
 }
@@ -257,12 +263,12 @@ const CSS = `
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 18px;
+    padding: 9px 18px;
     border-radius: 999px;
     background: var(--cor-clara);
     color: var(--cor-escura);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     transition: background-color .3s ease, color .3s ease, box-shadow .3s ease;
 }
 .ws-seta { display: inline-flex; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
@@ -285,12 +291,15 @@ const CSS = `
     margin-top: 30px;
     padding: 8px 14px;
     border-radius: 18px;
-    background: rgba(255, 255, 255, .7);
-    color: #6b7393;
+    background: rgba(255, 255, 255, .72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06);
+    color: #6E6E73;
     font-size: 13px;
     animation: ws-sobe .6s .6s ease backwards;
 }
-.ws-dica b { color: #4762ea; font-weight: 600; }
+.ws-dica b { color: #007AFF; font-weight: 600; }
 @keyframes ws-flutua {
     0% { transform: translate(0, 0) scale(1); }
     50% { transform: translate(40px, -30px) scale(1.08); }
@@ -334,8 +343,8 @@ const moverMouse = (e: MouseEvent<HTMLButtonElement>) => {
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", `${x * 100}%`);
     el.style.setProperty("--my", `${y * 100}%`);
-    el.style.setProperty("--ry", `${(x - 0.5) * 8}deg`);
-    el.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
+    el.style.setProperty("--ry", `${(x - 0.5) * 5}deg`);
+    el.style.setProperty("--rx", `${(0.5 - y) * 5}deg`);
 };
 
 const sairMouse = (e: MouseEvent<HTMLButtonElement>) => {
@@ -372,7 +381,7 @@ const WorkspaceSelect: React.FC = () => {
 
             <div className="ws-conteudo">
                 <div className="ws-logo">
-                    <SuporteLogo altura={58} cor="#4762ea"/>
+                    <SuporteLogo altura={58} cor="#007AFF"/>
                 </div>
                 <div className="ws-ola">{primeiroNome ? `Olá, ${primeiroNome}!` : "Boas-vindas!"}</div>
                 <div className="ws-sub">Escolha em qual área você quer entrar</div>
@@ -416,7 +425,7 @@ const WorkspaceSelect: React.FC = () => {
 
                 <div className="ws-dica">
                     <SwapOutlined/>
-                    <span>Dá para mudar de área a qualquer momento pelo botão <b>Trocar de área</b>, no topo.</span>
+                    <span>Dá para mudar de área a qualquer momento em <b>Trocar de área</b>, no topo.</span>
                 </div>
             </div>
         </div>

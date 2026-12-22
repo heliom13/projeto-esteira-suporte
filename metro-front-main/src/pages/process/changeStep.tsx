@@ -310,7 +310,7 @@ const ChangeStep = () => {
                             <Button
                                 block
                                 style={{
-                                    backgroundColor: isUserProcessOwner ? '#4169E1' : '#808080',
+                                    backgroundColor: isUserProcessOwner ? '#007AFF' : '#808080',
                                     color: '#fff',
                                     borderRadius: '4px',
                                 }}
@@ -327,7 +327,7 @@ const ChangeStep = () => {
                             <Button
                                 block
                                 style={{
-                                    backgroundColor: isUserProcessOwner ? '#B22222' : '#808080',
+                                    backgroundColor: isUserProcessOwner ? '#FF3B30' : '#808080',
                                     color: '#fff',
                                     borderRadius: '4px',
                                 }}

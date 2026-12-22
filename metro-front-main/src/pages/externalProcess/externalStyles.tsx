@@ -53,7 +53,7 @@ export const WarningTitle = styled.h2`
 
 export const SuccessText = styled.p`
   font-weight: 600;
-  color: #4762ea;
+  color: #007AFF;
 `
 
 export const Label = styled.span`
@@ -63,7 +63,7 @@ export const Label = styled.span`
 
 export const Spinner = styled.div`
   border: 12px solid #85c4e3;
-  border-top: 12px #4762ea solid;
+  border-top: 12px #007AFF solid;
   border-radius: 50%;
   height: 80px;
   width: 80px;
@@ -80,7 +80,7 @@ export const Spinner = styled.div`
   }
   @media screen and (max-width: 480px) {
     border: 8px solid #85c4e3;
-    border-top: 8px #4762ea solid;
+    border-top: 8px #007AFF solid;
     height: 50px;
     width: 50px;
   }
@@ -105,7 +105,7 @@ export const TextWrap = styled.div`
 `
 
 export const DaysText = styled.p`
-  color: #4762ea;
+  color: #007AFF;
   font-weight: 600;
 `
 
@@ -117,9 +117,9 @@ export const WrapImage = styled.div`
   width: 100%;
   padding: 10px 16px;
   margin: 0 0 24px 0;
-  /* Cor solida da logo (#4762EA). A logo e um quadrado dessa mesma cor com o
+  /* Cor solida da logo (#007AFF). A logo e um quadrado dessa mesma cor com o
      icone em branco, entao ela se funde ao fundo e fica so o icone + o nome. */
-  background: #4762ea;
+  background: #007AFF;
   box-shadow: 0 2px 10px rgba(71, 98, 234, 0.18);
   position: sticky;
   top: 0;

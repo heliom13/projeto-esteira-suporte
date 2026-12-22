@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Select, Spin, Typography, Tabs, Row, Col, Card, Table, Tag } from 'antd';
+import { Select, Spin, Table } from 'antd';
+import {
+    AppstoreOutlined,
+    BankOutlined,
+    CheckCircleOutlined,
+    ClockCircleOutlined,
+    EditOutlined,
+    HomeOutlined,
+    InboxOutlined,
+    SyncOutlined,
+} from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ProcessService } from '../../services/process';
 import { AuthService } from '../../services/auth';
@@ -8,8 +18,6 @@ import 'moment/locale/pt-br';
 
 moment.locale('pt-br');
 
-const { Title } = Typography;
-const { TabPane } = Tabs;
 
 type User = { id: number; name: string; username: string };
 
@@ -31,23 +39,31 @@ type ProcessProps = {
     property: { description: string };
 };
 
+// cores do sistema (Apple)
+const COR = {
+    azul: '#007AFF',
+    verde: '#34C759',
+    laranja: '#FF9500',
+    vermelho: '#FF3B30',
+};
+
 const GROUP_COLORS = [
-    '#0073ea', '#9c4ee4', '#ff7575', '#00c875',
-    '#fdab3d', '#e2445c', '#579bfc', '#037f4c',
+    '#007AFF', '#AF52DE', '#FF9500', '#34C759',
+    '#FF2D55', '#5AC8FA', '#5856D6', '#30B0C7',
 ];
 
 const STATUS_MAP: Record<string, { bg: string; label: string }> = {
-    ACTIVE:    { bg: '#00c875', label: 'Ativo' },
-    SOLD:      { bg: '#0073ea', label: 'Concluído' },
-    CANCELLED: { bg: '#e44258', label: 'Cancelado' },
+    ACTIVE:    { bg: '#34C759', label: 'Ativo' },
+    SOLD:      { bg: '#007AFF', label: 'Concluído' },
+    CANCELLED: { bg: '#FF3B30', label: 'Cancelado' },
 };
 
 function getDeadlineColor(createdAt: any, deadline: number, status: string): string {
-    if (status === 'SOLD') return '#0073ea';
+    if (status === 'SOLD') return COR.azul;
     const days = moment().diff(moment(createdAt), 'days');
-    if (days > deadline)           return '#e44258';
-    if (days > deadline * 0.8)     return '#fdab3d';
-    return '#00c875';
+    if (days > deadline)           return COR.vermelho;
+    if (days > deadline * 0.8)     return COR.laranja;
+    return COR.verde;
 }
 
 const isRegularizacaoFlow = (flowType: string) =>
@@ -60,6 +76,7 @@ const Board: React.FC = () => {
     const [editingId, setEditingId]   = useState<number | null>(null);
     const [saving, setSaving]         = useState<number | null>(null);
     const [statusFilter, setStatusFilter] = useState<string | null>(null);
+    const [aba, setAba] = useState('resumo');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -141,354 +158,260 @@ const Board: React.FC = () => {
         prazo: p.stepCurrent?.deadline,
     }));
 
+    const ABAS = [
+        { key: 'resumo', label: 'Resumo' },
+        { key: 'detalhado', label: 'Detalhado' },
+        { key: 'kanban', label: 'Kanban' },
+    ];
+
+    const CARTOES = [
+        { key: 'total', label: 'Total de processos', valor: stats.total, cor: '#007AFF', icone: <AppstoreOutlined /> },
+        { key: 'ativos', label: 'Em andamento', valor: stats.ativos, cor: '#FF9500', icone: <SyncOutlined /> },
+        { key: 'concluidos', label: 'Concluídos', valor: stats.concluidos, cor: '#34C759', icone: <CheckCircleOutlined /> },
+        { key: 'atrasados', label: 'Atrasados', valor: stats.atrasados, cor: '#FF3B30', icone: <ClockCircleOutlined /> },
+    ];
+
+    const legenda = (
+        <div className="bd-legenda">
+            {[
+                { color: COR.verde, label: 'No prazo' },
+                { color: COR.laranja, label: 'Atenção (mais de 80% do prazo)' },
+                { color: COR.vermelho, label: 'Atrasado' },
+                { color: COR.azul, label: 'Concluído' },
+            ].map(({ color, label }) => (
+                <span key={label}><i style={{ background: color }} />{label}</span>
+            ))}
+        </div>
+    );
+
+    const vazio = (
+        <div className="bd-vazio">
+            <InboxOutlined />
+            <div>Nenhum processo encontrado</div>
+        </div>
+    );
+
     return (
         <Spin spinning={loading} tip="Carregando...">
-            <Title level={3} style={{ color: '#1f3c6b', marginBottom: 24 }}>
-                Esteira de Processos
-            </Title>
-            <Tabs defaultActiveKey="1">
-                <TabPane tab="📊 Resumo" key="1">
-                    <Row gutter={16} style={{ marginBottom: 24 }}>
-                        <Col xs={12} sm={8} md={6}>
-                            <Card
-                                style={{
-                                    textAlign: 'center',
-                                    borderTop: '3px solid #00c875',
-                                    cursor: 'pointer',
-                                    background: statusFilter === 'total' ? '#f0fdf4' : '#fff',
-                                    border: statusFilter === 'total' ? '2px solid #00c875' : '1px solid #f0f0f0',
-                                    transition: 'all 0.3s'
-                                }}
-                                onClick={() => setStatusFilter(statusFilter === 'total' ? null : 'total')}
-                            >
-                                <div style={{ fontSize: 28, fontWeight: 700, color: '#00c875' }}>{stats.total}</div>
-                                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Total de Processos</div>
-                            </Card>
-                        </Col>
-                        <Col xs={12} sm={8} md={6}>
-                            <Card
-                                style={{
-                                    textAlign: 'center',
-                                    borderTop: '3px solid #faad14',
-                                    cursor: 'pointer',
-                                    background: statusFilter === 'ativos' ? '#fffbf0' : '#fff',
-                                    border: statusFilter === 'ativos' ? '2px solid #faad14' : '1px solid #f0f0f0',
-                                    transition: 'all 0.3s'
-                                }}
-                                onClick={() => setStatusFilter(statusFilter === 'ativos' ? null : 'ativos')}
-                            >
-                                <div style={{ fontSize: 28, fontWeight: 700, color: '#faad14' }}>{stats.ativos}</div>
-                                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Em Andamento</div>
-                            </Card>
-                        </Col>
-                        <Col xs={12} sm={8} md={6}>
-                            <Card
-                                style={{
-                                    textAlign: 'center',
-                                    borderTop: '3px solid #0073ea',
-                                    cursor: 'pointer',
-                                    background: statusFilter === 'concluidos' ? '#f0f5ff' : '#fff',
-                                    border: statusFilter === 'concluidos' ? '2px solid #0073ea' : '1px solid #f0f0f0',
-                                    transition: 'all 0.3s'
-                                }}
-                                onClick={() => setStatusFilter(statusFilter === 'concluidos' ? null : 'concluidos')}
-                            >
-                                <div style={{ fontSize: 28, fontWeight: 700, color: '#0073ea' }}>{stats.concluidos}</div>
-                                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Concluídos</div>
-                            </Card>
-                        </Col>
-                        <Col xs={12} sm={8} md={6}>
-                            <Card
-                                style={{
-                                    textAlign: 'center',
-                                    borderTop: '3px solid #e44258',
-                                    cursor: 'pointer',
-                                    background: statusFilter === 'atrasados' ? '#fef2f2' : '#fff',
-                                    border: statusFilter === 'atrasados' ? '2px solid #e44258' : '1px solid #f0f0f0',
-                                    transition: 'all 0.3s'
-                                }}
-                                onClick={() => setStatusFilter(statusFilter === 'atrasados' ? null : 'atrasados')}
-                            >
-                                <div style={{ fontSize: 28, fontWeight: 700, color: '#e44258' }}>{stats.atrasados}</div>
-                                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Atrasados</div>
-                            </Card>
-                        </Col>
-                    </Row>
+            <style>{CSS_BOARD}</style>
+            <div className="bd-topo">
+                <div>
+                    <h1 className="ap-titulo-grande">Esteira de Processos</h1>
+                    <div className="ap-subtitulo" style={{ marginBottom: 0 }}>
+                        {stats.total} {stats.total === 1 ? 'processo' : 'processos'} de financiamento
+                        {stats.atrasados > 0 ? <> · <span style={{ color: COR.vermelho }}>{stats.atrasados} {stats.atrasados === 1 ? 'atrasado' : 'atrasados'}</span></> : null}
+                    </div>
+                </div>
+                <div className="bd-seg" role="tablist">
+                    {ABAS.map(a => (
+                        <button
+                            key={a.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={aba === a.key}
+                            className={aba === a.key ? 'on' : ''}
+                            onClick={() => setAba(a.key)}
+                        >
+                            {a.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
 
-                    <Card>
-                        <Title level={4}>Todos os Processos</Title>
-                        <Table
-                            size="small"
-                            dataSource={resumoTableData}
-                            pagination={{ pageSize: 20 }}
-                            columns={[
-                                { title: 'ID', dataIndex: 'id', width: 60 },
-                                { title: 'Cliente', dataIndex: 'cliente' },
-                                { title: 'Imóvel', dataIndex: 'imovel' },
-                                { title: 'Fluxo', dataIndex: 'fluxo', width: 100 },
-                                { title: 'Etapa', dataIndex: 'etapa', width: 120 },
-                                { title: 'Responsável', dataIndex: 'responsavel', width: 120 },
-                                {
-                                    title: 'Dias',
-                                    dataIndex: 'dias',
-                                    width: 60,
-                                    render: (dias: number) => <strong>{dias}d</strong>
-                                },
-                                {
-                                    title: 'Prazo',
-                                    dataIndex: 'prazo',
-                                    width: 60,
-                                    render: (prazo: number) => `${prazo}d`
-                                },
-                                {
-                                    title: 'Status',
-                                    dataIndex: 'status',
-                                    width: 80,
-                                    render: (status: string) => {
-                                        const statusInfo = STATUS_MAP[status] ?? { bg: '#c4c4c4', label: status };
-                                        return <Tag color={statusInfo.bg}>{statusInfo.label}</Tag>;
-                                    }
-                                },
-                            ]}
-                        />
-                    </Card>
-                </TabPane>
+            {aba === 'resumo' && (
+                <>
+                    <div className="bd-cartoes">
+                        {CARTOES.map(c => {
+                            const ativo = statusFilter === c.key;
+                            return (
+                                <button
+                                    key={c.key}
+                                    type="button"
+                                    className={`bd-cartao${ativo ? ' on' : ''}`}
+                                    style={{ ['--c' as any]: c.cor }}
+                                    onClick={() => setStatusFilter(ativo ? null : c.key)}
+                                >
+                                    <span className="bd-cartao-icone">{c.icone}</span>
+                                    <span className="bd-cartao-valor">{c.valor}</span>
+                                    <span className="bd-cartao-rotulo">{c.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                <TabPane tab="📋 Detalhado" key="2">
+                    <div className="bd-secao">
+                        <span>Todos os processos</span>
+                        {statusFilter && statusFilter !== 'total' ? (
+                            <button type="button" className="bd-limpar" onClick={() => setStatusFilter(null)}>
+                                Limpar filtro
+                            </button>
+                        ) : null}
+                    </div>
+                    <Table
+                        size="middle"
+                        dataSource={resumoTableData}
+                        pagination={{ pageSize: 20, hideOnSinglePage: true }}
+                        onRow={(r: any) => ({ onClick: () => navigate(`/processos/mudar-etapa/${r.id}`), style: { cursor: 'pointer' } })}
+                        locale={{ emptyText: vazio }}
+                        columns={[
+                            { title: 'ID', dataIndex: 'id', width: 70, render: (id: number) => <span className="bd-mono">#{id}</span> },
+                            { title: 'Cliente', dataIndex: 'cliente', render: (v: string) => <strong>{v || '—'}</strong> },
+                            { title: 'Imóvel', dataIndex: 'imovel', render: (v: string) => v || '—' },
+                            { title: 'Fluxo', dataIndex: 'fluxo', width: 140 },
+                            { title: 'Etapa', dataIndex: 'etapa', width: 180, render: (v: string) => v ? <span className="bd-etapa">{v}</span> : '—' },
+                            { title: 'Responsável', dataIndex: 'responsavel', width: 170, render: (v: string) => <Pessoa nome={v} /> },
+                            { title: 'Dias', dataIndex: 'dias', width: 70, render: (dias: number) => <strong>{dias}d</strong> },
+                            { title: 'Prazo', dataIndex: 'prazo', width: 70, render: (prazo: number) => `${prazo ?? 0}d` },
+                            {
+                                title: 'Status',
+                                dataIndex: 'status',
+                                width: 120,
+                                render: (status: string) => {
+                                    const statusInfo = STATUS_MAP[status] ?? { bg: '#8E8E93', label: status };
+                                    return <Pilula cor={statusInfo.bg}>{statusInfo.label}</Pilula>;
+                                },
+                            },
+                        ]}
+                    />
+                </>
+            )}
 
+            {aba === 'detalhado' && (
+                <>
                     {Object.entries(groups).map(([flow, items], gi) => {
-                const color = GROUP_COLORS[gi % GROUP_COLORS.length];
-                return (
-                    <div key={flow} style={{ marginBottom: 36 }}>
-                        <div style={{
-                            background: color,
-                            color: '#fff',
-                            padding: '8px 16px',
-                            borderRadius: '6px 6px 0 0',
-                            fontWeight: 700,
-                            fontSize: 14,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                        }}>
-                            <span style={{
-                                background: 'rgba(255,255,255,0.25)',
-                                borderRadius: 12,
-                                padding: '1px 10px',
-                                fontSize: 12,
-                            }}>
-                                {items.length}
-                            </span>
-                            {flow}
-                        </div>
-
-                        <div style={{ overflowX: 'auto', border: '1px solid #e6e9ef', borderTop: 'none', borderRadius: '0 0 6px 6px' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                                <thead>
-                                    <tr style={{ background: '#f5f6f8', borderBottom: '2px solid #e6e9ef' }}>
-                                        <th style={th}>Cliente</th>
-                                        <th style={th}>Imóvel</th>
-                                        <th style={th}>Etapa Atual</th>
-                                        <th style={th}>Responsável</th>
-                                        <th style={th}>Prazo</th>
-                                        <th style={th}>Dias em Aberto</th>
-                                        <th style={th}>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {items.map((p, i) => {
-                                        const deadline   = p.stepCurrent?.deadline ?? 0;
-                                        const daysOpen   = moment().diff(moment(p.createdAt), 'days');
-                                        const dlColor    = getDeadlineColor(p.createdAt, deadline, p.status);
-                                        const statusInfo = STATUS_MAP[p.status] ?? { bg: '#c4c4c4', label: p.status };
-                                        const isEditing  = editingId === p.id;
-                                        const isSaving   = saving === p.id;
-
-                                        return (
-                                            <tr
-                                                key={p.id}
-                                                style={{ background: i % 2 === 0 ? '#fff' : '#fafbfc', borderBottom: '1px solid #e6e9ef', cursor: 'pointer' }}
-                                                onClick={() => { if (!isEditing) navigate(`/processos/mudar-etapa/${p.id}`); }}
-                                                onMouseEnter={e => (e.currentTarget.style.background = '#eef3ff')}
-                                                onMouseLeave={e => (e.currentTarget.style.background = i % 2 === 0 ? '#fff' : '#fafbfc')}
-                                            >
-                                                <td style={{ ...td, borderLeft: `4px solid ${color}`, fontWeight: 600 }}>
-                                                    {p.client?.name || '—'}
-                                                </td>
-                                                <td style={td}>{p.property?.description || '—'}</td>
-                                                <td style={td}>
-                                                    <span style={{ background: '#eef3ff', color: '#0073ea', borderRadius: 4, padding: '2px 8px', fontSize: 12 }}>
-                                                        {p.stepCurrent?.step?.description || p.stepCurrent?.description || '—'}
-                                                    </span>
-                                                </td>
-
-                                                <td
-                                                    style={{ ...td, minWidth: 160 }}
-                                                    onClick={e => {
-                                                        e.stopPropagation();
-                                                        if (!isSaving) setEditingId(isEditing ? null : p.id);
-                                                    }}
-                                                >
-                                                    {isEditing ? (
-                                                        <Select
-                                                            size="small"
-                                                            defaultValue={p.userId}
-                                                            style={{ width: '100%' }}
-                                                            loading={isSaving}
-                                                            autoFocus
-                                                            showSearch
-                                                            optionFilterProp="label"
-                                                            onSelect={(val: number) => handleResponsibleChange(p.id, val)}
-                                                            onBlur={() => setEditingId(null)}
-                                                            onClick={e => e.stopPropagation()}
-                                                            options={users.map(u => ({
-                                                                value: u.id,
-                                                                label: u.name || u.username,
-                                                            }))}
-                                                        />
-                                                    ) : (
-                                                        <span style={{
-                                                            display: 'inline-flex',
-                                                            alignItems: 'center',
-                                                            gap: 6,
-                                                            borderRadius: 4,
-                                                            padding: '2px 6px',
-                                                            border: '1px dashed transparent',
-                                                            cursor: 'pointer',
-                                                            transition: 'border-color 0.15s',
-                                                        }}
-                                                            onMouseEnter={e => (e.currentTarget.style.borderColor = '#4096ff')}
-                                                            onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
-                                                        >
-                                                            {p.nameUser || '—'}
-                                                            <span style={{ fontSize: 10, color: '#aaa' }}>✏️</span>
-                                                        </span>
-                                                    )}
-                                                </td>
-
-                                                <td style={td}>
-                                                    <span style={{ background: dlColor, color: '#fff', borderRadius: 4, padding: '2px 10px', fontSize: 12, fontWeight: 600 }}>
-                                                        {deadline} dias
-                                                    </span>
-                                                </td>
-                                                <td style={td}>{daysOpen}d</td>
-                                                <td style={td}>
-                                                    <span style={{ background: statusInfo.bg, color: '#fff', borderRadius: 12, padding: '3px 12px', fontSize: 12, fontWeight: 600 }}>
-                                                        {statusInfo.label}
-                                                    </span>
-                                                </td>
+                        const color = GROUP_COLORS[gi % GROUP_COLORS.length];
+                        return (
+                            <section key={flow} className="bd-grupo">
+                                <div className="bd-grupo-topo">
+                                    <i style={{ background: color }} />
+                                    <span>{flow}</span>
+                                    <em>{items.length}</em>
+                                </div>
+                                <div className="bd-tabela-caixa">
+                                    <table className="bd-tabela">
+                                        <thead>
+                                            <tr>
+                                                <th>Cliente</th>
+                                                <th>Imóvel</th>
+                                                <th>Etapa atual</th>
+                                                <th>Responsável</th>
+                                                <th>Prazo</th>
+                                                <th>Dias em aberto</th>
+                                                <th>Status</th>
                                             </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                );
-            })}
+                                        </thead>
+                                        <tbody>
+                                            {items.map(p => {
+                                                const deadline   = p.stepCurrent?.deadline ?? 0;
+                                                const daysOpen   = moment().diff(moment(p.createdAt), 'days');
+                                                const dlColor    = getDeadlineColor(p.createdAt, deadline, p.status);
+                                                const statusInfo = STATUS_MAP[p.status] ?? { bg: '#8E8E93', label: p.status };
+                                                const isEditing  = editingId === p.id;
+                                                const isSaving   = saving === p.id;
 
-                    {Object.keys(groups).length === 0 && !loading && (
-                        <div style={{ textAlign: 'center', padding: 80, color: '#aaa', fontSize: 15 }}>
-                            Nenhum processo ativo encontrado.
-                        </div>
-                    )}
+                                                return (
+                                                    <tr key={p.id} onClick={() => { if (!isEditing) navigate(`/processos/mudar-etapa/${p.id}`); }}>
+                                                        <td>
+                                                            <span className="bd-cliente">
+                                                                <i style={{ background: color }} />
+                                                                {p.client?.name || '—'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="bd-sec">{p.property?.description || '—'}</td>
+                                                        <td>
+                                                            <span className="bd-etapa">
+                                                                {p.stepCurrent?.step?.description || p.stepCurrent?.description || '—'}
+                                                            </span>
+                                                        </td>
+                                                        <td
+                                                            style={{ minWidth: 170 }}
+                                                            onClick={e => {
+                                                                e.stopPropagation();
+                                                                if (!isSaving) setEditingId(isEditing ? null : p.id);
+                                                            }}
+                                                        >
+                                                            {isEditing ? (
+                                                                <Select
+                                                                    size="small"
+                                                                    defaultValue={p.userId}
+                                                                    style={{ width: '100%' }}
+                                                                    loading={isSaving}
+                                                                    autoFocus
+                                                                    showSearch
+                                                                    optionFilterProp="label"
+                                                                    onSelect={(val: number) => handleResponsibleChange(p.id, val)}
+                                                                    onBlur={() => setEditingId(null)}
+                                                                    onClick={e => e.stopPropagation()}
+                                                                    options={users.map(u => ({
+                                                                        value: u.id,
+                                                                        label: u.name || u.username,
+                                                                    }))}
+                                                                />
+                                                            ) : (
+                                                                <span className="bd-editavel" title="Trocar responsável">
+                                                                    <Pessoa nome={p.nameUser} />
+                                                                    <EditOutlined className="bd-lapis" />
+                                                                </span>
+                                                            )}
+                                                        </td>
+                                                        <td><Pilula cor={dlColor}>{deadline} dias</Pilula></td>
+                                                        <td className="bd-sec">{daysOpen}d</td>
+                                                        <td><Pilula cor={statusInfo.bg}>{statusInfo.label}</Pilula></td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        );
+                    })}
 
-                    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8 }}>
-                        {[
-                            { color: '#00c875', label: 'No prazo' },
-                            { color: '#fdab3d', label: 'Atenção (>80% do prazo)' },
-                            { color: '#e44258', label: 'Atrasado' },
-                            { color: '#0073ea', label: 'Concluído' },
-                        ].map(({ color, label }) => (
-                            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#676879' }}>
-                                <span style={{ width: 10, height: 10, borderRadius: 2, background: color, display: 'inline-block' }} />
-                                {label}
-                            </div>
-                        ))}
-                    </div>
-                </TabPane>
+                    {Object.keys(groups).length === 0 && !loading && vazio}
+                    {legenda}
+                </>
+            )}
 
-                <TabPane tab="🗂️ Kanban" key="3">
-                    <div style={{ display: 'flex', gap: 16, overflowX: 'auto', paddingBottom: 12, alignItems: 'flex-start' }}>
+            {aba === 'kanban' && (
+                <>
+                    <div className="bd-kanban">
                         {Object.entries(kanbanColumns).map(([etapa, items], ci) => {
                             const color = GROUP_COLORS[ci % GROUP_COLORS.length];
                             return (
-                                <div
-                                    key={etapa}
-                                    style={{
-                                        flex: '0 0 280px',
-                                        width: 280,
-                                        background: '#f5f6f8',
-                                        borderRadius: 8,
-                                        border: '1px solid #e6e9ef',
-                                    }}
-                                >
-                                    <div style={{
-                                        background: color,
-                                        color: '#fff',
-                                        padding: '10px 14px',
-                                        borderRadius: '8px 8px 0 0',
-                                        fontWeight: 700,
-                                        fontSize: 13,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 8,
-                                    }}>
-                                        <span style={{
-                                            background: 'rgba(255,255,255,0.25)',
-                                            borderRadius: 12,
-                                            padding: '1px 9px',
-                                            fontSize: 12,
-                                        }}>
-                                            {items.length}
-                                        </span>
-                                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{etapa}</span>
+                                <div key={etapa} className="bd-coluna">
+                                    <div className="bd-coluna-topo">
+                                        <i style={{ background: color }} />
+                                        <span>{etapa}</span>
+                                        <em>{items.length}</em>
                                     </div>
-
-                                    <div style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                    <div className="bd-coluna-lista">
                                         {items.map(p => {
                                             const deadline   = p.stepCurrent?.deadline ?? 0;
                                             const daysOpen   = moment().diff(moment(p.createdAt), 'days');
                                             const dlColor    = getDeadlineColor(p.createdAt, deadline, p.status);
-                                            const statusInfo = STATUS_MAP[p.status] ?? { bg: '#c4c4c4', label: p.status };
+                                            const statusInfo = STATUS_MAP[p.status] ?? { bg: '#8E8E93', label: p.status };
 
                                             return (
                                                 <div
                                                     key={p.id}
+                                                    className="bd-ficha"
+                                                    role="button"
+                                                    tabIndex={0}
                                                     onClick={() => navigate(`/processos/mudar-etapa/${p.id}`)}
-                                                    style={{
-                                                        background: '#fff',
-                                                        borderRadius: 6,
-                                                        border: '1px solid #e6e9ef',
-                                                        borderLeft: `4px solid ${color}`,
-                                                        padding: '10px 12px',
-                                                        cursor: 'pointer',
-                                                        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                                                        transition: 'box-shadow 0.15s, transform 0.15s',
-                                                    }}
-                                                    onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 10px rgba(0,0,0,0.12)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                                                    onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 1px 2px rgba(0,0,0,0.04)'; e.currentTarget.style.transform = 'none'; }}
+                                                    onKeyDown={e => { if (e.key === 'Enter') navigate(`/processos/mudar-etapa/${p.id}`); }}
                                                 >
-                                                    <div style={{ fontWeight: 600, color: '#323338', fontSize: 14, marginBottom: 6 }}>
-                                                        {p.client?.name || '—'}
-                                                    </div>
-                                                    <div style={{ fontSize: 12, color: '#676879', marginBottom: 4 }}>
-                                                        🏦 {p.stepCurrent?.flow || '—'}
-                                                    </div>
-                                                    <div style={{ fontSize: 12, color: '#676879', marginBottom: 8 }}>
-                                                        🏠 {p.property?.description || '—'}
-                                                    </div>
-                                                    <div style={{ fontSize: 12, color: '#676879', marginBottom: 8 }}>
-                                                        👤 {p.nameUser || '—'}
-                                                    </div>
-                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                                                        <span style={{ background: dlColor, color: '#fff', borderRadius: 4, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
-                                                            {daysOpen}d / {deadline}d
-                                                        </span>
-                                                        <span style={{ background: statusInfo.bg, color: '#fff', borderRadius: 12, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>
-                                                            {statusInfo.label}
+                                                    <div className="bd-ficha-nome">{p.client?.name || '—'}</div>
+                                                    <div className="bd-ficha-linha"><BankOutlined />{p.stepCurrent?.flow || '—'}</div>
+                                                    <div className="bd-ficha-linha"><HomeOutlined />{p.property?.description || '—'}</div>
+                                                    <div className="bd-ficha-rodape">
+                                                        <Pessoa nome={p.nameUser} />
+                                                        <span style={{ display: 'flex', gap: 6 }}>
+                                                            <Pilula cor={dlColor}>{daysOpen}d / {deadline}d</Pilula>
                                                         </span>
                                                     </div>
+                                                    {p.status !== 'ACTIVE' ? (
+                                                        <div style={{ marginTop: 8 }}><Pilula cor={statusInfo.bg}>{statusInfo.label}</Pilula></div>
+                                                    ) : null}
                                                 </div>
                                             );
                                         })}
@@ -498,46 +421,130 @@ const Board: React.FC = () => {
                         })}
                     </div>
 
-                    {Object.keys(kanbanColumns).length === 0 && !loading && (
-                        <div style={{ textAlign: 'center', padding: 80, color: '#aaa', fontSize: 15 }}>
-                            Nenhum processo ativo encontrado.
-                        </div>
-                    )}
-
-                    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 16 }}>
-                        {[
-                            { color: '#00c875', label: 'No prazo' },
-                            { color: '#fdab3d', label: 'Atenção (>80% do prazo)' },
-                            { color: '#e44258', label: 'Atrasado' },
-                            { color: '#0073ea', label: 'Concluído' },
-                        ].map(({ color, label }) => (
-                            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#676879' }}>
-                                <span style={{ width: 10, height: 10, borderRadius: 2, background: color, display: 'inline-block' }} />
-                                {label}
-                            </div>
-                        ))}
-                    </div>
-                </TabPane>
-            </Tabs>
+                    {Object.keys(kanbanColumns).length === 0 && !loading && vazio}
+                    {legenda}
+                </>
+            )}
         </Spin>
     );
 };
 
-const th: React.CSSProperties = {
-    padding: '10px 14px',
-    textAlign: 'left',
-    fontWeight: 600,
-    color: '#676879',
-    fontSize: 11,
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-    whiteSpace: 'nowrap',
+// ---------- pecas visuais ----------
+
+const escurecer = (hex: string, f = 0.78) => {
+    const h = hex.replace('#', '');
+    if (h.length !== 6) return hex;
+    const n = parseInt(h, 16);
+    const r = Math.round(((n >> 16) & 255) * f);
+    const g = Math.round(((n >> 8) & 255) * f);
+    const b = Math.round((n & 255) * f);
+    return `rgb(${r}, ${g}, ${b})`;
 };
 
-const td: React.CSSProperties = {
-    padding: '10px 14px',
-    color: '#323338',
-    verticalAlign: 'middle',
+const Pilula: React.FC<{ cor: string }> = ({ cor, children }) => (
+    <span className="bd-pilula" style={{ background: `${cor}1F`, color: escurecer(cor) }}>
+        <i style={{ background: cor }} />
+        {children}
+    </span>
+);
+
+const CORES_PESSOA = ['#007AFF', '#AF52DE', '#FF9500', '#34C759', '#FF2D55', '#5AC8FA', '#5856D6', '#30B0C7'];
+
+const Pessoa: React.FC<{ nome?: string }> = ({ nome }) => {
+    if (!nome) return <span className="bd-sec">—</span>;
+    const soma = Array.from(nome).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const cor = CORES_PESSOA[soma % CORES_PESSOA.length];
+    const ini = nome.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    return (
+        <span className="bd-pessoa">
+            <span className="bd-pessoa-avatar" style={{ background: cor }}>{ini}</span>
+            <span className="bd-pessoa-nome">{nome}</span>
+        </span>
+    );
 };
+
+const CSS_BOARD = `
+.bd-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.bd-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(120, 120, 128, .12); }
+.bd-seg button {
+    border: 0; background: transparent; height: 28px; padding: 0 16px; border-radius: 7px;
+    font-size: 13px; font-weight: 500; color: #1D1D1F; cursor: pointer;
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+.bd-seg button.on { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05); }
+
+.bd-cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
+.bd-cartao {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 16px 18px 15px; border: 0; border-radius: 14px; background: #fff; text-align: left; cursor: pointer;
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px -8px rgba(0, 0, 0, .10);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+.bd-cartao:hover { transform: translateY(-2px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 14px 30px -12px rgba(0, 0, 0, .18); }
+.bd-cartao:active { transform: scale(.98); }
+.bd-cartao.on { box-shadow: 0 0 0 2px var(--c), 0 10px 26px -12px var(--c); }
+.bd-cartao-icone {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--c); color: #fff; font-size: 15px; margin-bottom: 10px;
+}
+.bd-cartao-valor { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; color: #1D1D1F; font-variant-numeric: tabular-nums; }
+.bd-cartao-rotulo { font-size: 13px; color: #6E6E73; font-weight: 500; }
+
+.bd-secao { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 10px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: #1D1D1F; }
+.bd-limpar { border: 0; background: transparent; color: #007AFF; font-size: 13px; font-weight: 500; cursor: pointer; }
+.bd-mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 12px; color: #6E6E73; }
+.bd-sec { color: #6E6E73; }
+.bd-etapa { display: inline-block; padding: 2px 9px; border-radius: 7px; background: rgba(120, 120, 128, .12); color: #1D1D1F; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+
+.bd-pilula { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.bd-pilula i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+
+.bd-pessoa { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.bd-pessoa-avatar { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.bd-pessoa-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-editavel { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px 2px 2px; margin-left: -2px; border-radius: 8px; cursor: pointer; transition: background-color .12s ease; }
+.bd-editavel:hover { background: rgba(0, 122, 255, .08); }
+.bd-lapis { font-size: 11px; color: #AEAEB2; opacity: 0; transition: opacity .12s ease; }
+.bd-editavel:hover .bd-lapis { opacity: 1; color: #007AFF; }
+
+.bd-grupo { margin-bottom: 30px; }
+.bd-grupo-topo, .bd-coluna-topo { display: flex; align-items: center; gap: 9px; margin: 0 2px 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: #1D1D1F; }
+.bd-grupo-topo i, .bd-coluna-topo i { width: 10px; height: 10px; border-radius: 50%; display: block; flex-shrink: 0; }
+.bd-grupo-topo em, .bd-coluna-topo em { font-style: normal; font-size: 12px; font-weight: 600; color: #6E6E73; background: rgba(120, 120, 128, .12); padding: 1px 8px; border-radius: 999px; }
+.bd-tabela-caixa { overflow-x: auto; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1); }
+.bd-tabela { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.bd-tabela th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; color: #6E6E73; background: #FAFAFC; border-bottom: .5px solid rgba(60, 60, 67, .12); white-space: nowrap; }
+.bd-tabela td { padding: 11px 14px; color: #1D1D1F; vertical-align: middle; border-bottom: .5px solid rgba(60, 60, 67, .12); }
+.bd-tabela tbody tr { cursor: pointer; transition: background-color .1s ease; }
+.bd-tabela tbody tr:last-child td { border-bottom: 0; }
+.bd-tabela tbody tr:hover { background: #F2F7FF; }
+.bd-cliente { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.bd-cliente i { width: 4px; height: 18px; border-radius: 2px; display: block; }
+
+.bd-kanban { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 14px; align-items: flex-start; }
+.bd-coluna { flex: 0 0 286px; width: 286px; padding: 12px 10px 10px; border-radius: 16px; background: #F5F5F7; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }
+.bd-coluna-topo { margin: 0 4px 10px; font-size: 13.5px; }
+.bd-coluna-topo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-coluna-lista { display: flex; flex-direction: column; gap: 8px; }
+.bd-ficha {
+    padding: 12px 13px; border-radius: 12px; background: #fff; cursor: pointer; outline: none;
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .05);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+.bd-ficha:hover { transform: translateY(-2px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 12px 24px -12px rgba(0, 0, 0, .25); }
+.bd-ficha:focus-visible { box-shadow: 0 0 0 3px rgba(0, 122, 255, .35); }
+.bd-ficha-nome { font-weight: 600; font-size: 14px; color: #1D1D1F; margin-bottom: 6px; letter-spacing: -.01em; }
+.bd-ficha-linha { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #6E6E73; margin-bottom: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bd-ficha-linha .anticon { color: #AEAEB2; font-size: 12px; }
+.bd-ficha-rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+
+.bd-legenda { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: #6E6E73; }
+.bd-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.bd-legenda i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+.bd-vazio { text-align: center; padding: 60px 20px; color: #AEAEB2; font-size: 14px; }
+.bd-vazio .anticon { font-size: 34px; margin-bottom: 8px; }
+
+@media (max-width: 900px) { .bd-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+`;
 
 export default Board;

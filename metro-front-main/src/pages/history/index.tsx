@@ -71,10 +71,10 @@ const GlobalHistory: React.FC = () => {
     return (
         <Spin spinning={loading} tip="Carregando...">
             <Title level={3} {...primaryText}>
-                🕐 Histórico
+                Histórico
             </Title>
             <Text type="secondary" style={{display: "block", marginBottom: 16}}>
-                🔒 Registro histórico geral — somente leitura, não pode ser editado ou apagado.
+                Registro histórico geral — somente leitura, não pode ser editado ou apagado.
             </Text>
 
             <Input

@@ -35,7 +35,7 @@ const CSS = `
     left: 4px;
     width: calc(50% - 4px);
     border-radius: 999px;
-    background: #4762ea;
+    background: #007AFF;
     box-shadow: 0 4px 14px rgba(71, 98, 234, .38), 0 1px 2px rgba(71, 98, 234, .3);
     transition: transform .35s cubic-bezier(.34, 1.36, .64, 1);
 }
@@ -50,7 +50,7 @@ const CSS = `
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #4762ea;
+    color: #007AFF;
     font-size: 14px;
     font-weight: 600;
     letter-spacing: .1px;
