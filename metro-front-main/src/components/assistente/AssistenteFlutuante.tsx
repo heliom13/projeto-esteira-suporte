@@ -13,18 +13,21 @@ import api from "../../services/api";
 
 type Mensagem = { papel: "user" | "assistant"; texto: string; erro?: boolean };
 
-const CHAVE_CONVERSA = "assistente-esteira-conversa";
+const PREFIXO_CONVERSA = "assistente-esteira-conversa";
+// A conversa fica presa ao login: outra pessoa na mesma aba não vê o histórico (que pode ter dados de processos).
+const chaveConversa = () => `${PREFIXO_CONVERSA}-${(localStorage.getItem("token") || "").slice(-24)}`;
 const AZUL = "#4762EA";
 
 const SUGESTOES = [
-    "Como apago um processo?",
+    "Quais processos estão atrasados?",
+    "Em que etapa estão os meus processos?",
+    "Quais são as minhas tarefas pendentes?",
     "Como avanço um processo para a próxima etapa?",
-    "Como transformo uma proposta em processo?",
-    "Por que o botão Próxima Etapa está cinza?",
+    "Como apago um processo?",
 ];
 
 const BOAS_VINDAS =
-    "Oi! Eu sou o **Assistente da Esteira**. Posso te explicar como fazer qualquer coisa no sistema: cadastrar, avançar etapas, registrar imprevistos, remover processos, tarefas e mais. Qual é a sua dúvida?";
+    "Oi! Eu sou o **Assistente da Esteira**. Posso consultar os dados do sistema (processos, etapas, atrasos, tarefas, clientes) e explicar como fazer qualquer coisa: cadastrar, avançar etapas, registrar imprevistos, remover processos e mais. Qual é a sua dúvida?";
 
 const flutuar = keyframes`
   0%, 100% { transform: translateY(0); }
@@ -237,7 +240,10 @@ export const AssistenteFlutuante = () => {
     const [carregando, setCarregando] = useState(false);
     const [mensagens, setMensagens] = useState<Mensagem[]>(() => {
         try {
-            return JSON.parse(sessionStorage.getItem(CHAVE_CONVERSA) || "[]");
+            Object.keys(sessionStorage)
+                .filter((k) => k.startsWith(PREFIXO_CONVERSA) && k !== chaveConversa())
+                .forEach((k) => sessionStorage.removeItem(k));
+            return JSON.parse(sessionStorage.getItem(chaveConversa()) || "[]");
         } catch {
             return [];
         }
@@ -245,7 +251,7 @@ export const AssistenteFlutuante = () => {
     const fimRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        sessionStorage.setItem(CHAVE_CONVERSA, JSON.stringify(mensagens.slice(-30)));
+        sessionStorage.setItem(chaveConversa(), JSON.stringify(mensagens.slice(-30)));
     }, [mensagens]);
 
     useEffect(() => {
@@ -308,7 +314,7 @@ export const AssistenteFlutuante = () => {
                 <Boneco tamanho={36}/>
                 <div style={{flex: 1, lineHeight: 1.2}}>
                     <div style={{fontWeight: 600}}>Assistente da Esteira</div>
-                    <div style={{fontSize: 12, opacity: 0.85}}>Tira dúvidas sobre o uso do sistema</div>
+                    <div style={{fontSize: 12, opacity: 0.85}}>Consulta seus processos e tira dúvidas</div>
                 </div>
                 {mensagens.length > 0 && (
                     <Tooltip title="Limpar conversa">
