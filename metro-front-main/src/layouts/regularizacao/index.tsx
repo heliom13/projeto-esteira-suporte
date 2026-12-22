@@ -8,6 +8,7 @@ import {useAuth} from '../../contexts/AuthContext';
 import {useWorkspace} from '../../contexts/WorkspaceContext';
 import {RegularizacaoMenu} from '../../components/menu/regularizacaoMenu';
 import {TaskBell} from '../../components/taskBell';
+import {AssistenteFlutuante} from '../../components/assistente/AssistenteFlutuante';
 
 const {Title} = Typography;
 const {Sider, Content} = Layout;
@@ -90,6 +91,7 @@ export default function RegularizacaoLayout() {
                     </div>
                 </Content>
             </Layout>
+            <AssistenteFlutuante/>
         </Layout>
     );
 }

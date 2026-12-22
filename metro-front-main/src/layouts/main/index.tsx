@@ -9,6 +9,7 @@ import api from "../../services/api";
 import {useAuth} from '../../contexts/AuthContext';
 import {useWorkspace} from '../../contexts/WorkspaceContext';
 import {TaskBell} from '../../components/taskBell';
+import {AssistenteFlutuante} from '../../components/assistente/AssistenteFlutuante';
 
 const {Title} = Typography;
 const {Sider, Content} = Layout;
@@ -185,6 +186,7 @@ export default function MainLayout({children}: any) {
                     </div>
                 </Content>
             </Layout>
+            <AssistenteFlutuante/>
         </Layout>
     )
 }
