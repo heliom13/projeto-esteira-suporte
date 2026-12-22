@@ -1,4 +1,4 @@
-import React, {CSSProperties, ReactNode, useEffect, useMemo, useState} from 'react';
+import React, {CSSProperties, ReactNode, useEffect, useMemo, useRef, useState} from 'react';
 import {Drawer, Menu, Tooltip} from 'antd';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {LogoutOutlined, MenuOutlined, SwapOutlined} from '@ant-design/icons';
@@ -76,7 +76,21 @@ export const AppShell = ({area, home, cor, corClara, sombra, iconeMarca, secoes,
     const {pathname} = useLocation();
     const [menuCelular, setMenuCelular] = useState(false);
 
-    useEffect(() => setMenuCelular(false), [pathname]);
+    const conteudo = useRef<HTMLDivElement>(null);
+    const pagina = useRef<HTMLDivElement>(null);
+
+    // Ao trocar de tela: fecha o menu do celular, volta ao topo e repete a
+    // animacao de entrada (sem remontar a pagina, para nao refazer consultas).
+    useEffect(() => {
+        setMenuCelular(false);
+        conteudo.current?.scrollTo({top: 0});
+        const el = pagina.current;
+        if (el) {
+            el.classList.remove('ap-entrada');
+            void el.offsetWidth;
+            el.classList.add('ap-entrada');
+        }
+    }, [pathname]);
 
     const permitido = (item: ItemMenu) => !item.roles || hasAnyRole(item.roles);
     const visiveis = useMemo(
@@ -204,8 +218,8 @@ export const AppShell = ({area, home, cor, corClara, sombra, iconeMarca, secoes,
                         {acoes}
                     </div>
                 </header>
-                <div className="ap-conteudo">
-                    <div className="ap-pagina">{children}</div>
+                <div className="ap-conteudo" ref={conteudo}>
+                    <div className="ap-pagina ap-entrada" ref={pagina}>{children}</div>
                 </div>
             </main>
         </div>

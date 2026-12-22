@@ -14,7 +14,7 @@ export const Line = styled.hr`
 `
 
 export const Title = styled.h1`
-  font-family: 'Montserrat', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   font-weight: 700;
   color: #ffffff;
   text-align: center;
@@ -45,7 +45,7 @@ export const WarningText = styled.p`
 `
 
 export const WarningTitle = styled.h2`
-  font-family: 'Montserrat', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   font-weight: 500;
   color: red;
   text-align: center;

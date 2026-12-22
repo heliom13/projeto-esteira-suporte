@@ -119,7 +119,7 @@ const ProposalList: React.FC = () => {
 
     return (
         <Spin spinning={loading}>
-            <h2>Listagem de Propostas</h2>
+            <h1 className="ap-titulo-grande" style={{marginBottom: 18}}>Propostas</h1>
             <Modal
                 title="Escolha um fluxo"
                 visible={isModalVisible}

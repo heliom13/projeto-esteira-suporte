@@ -502,6 +502,203 @@ h5.ant-typography, .ant-typography h5 {
 }
 .ap-subtitulo { color: @secundario; font-size: 14px; margin-bottom: 22px; }
 
+/* =====================================================================
+   Dentro das telas: tipografia e animacoes
+   ===================================================================== */
+@mola: cubic-bezier(0.2, 0.8, 0.2, 1);
+@mola-salto: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+/* ---------- tipografia das telas ---------- */
+.ap-pagina {
+  font-size: 14px;
+  line-height: 1.5;
+  h1.ant-typography, h2.ant-typography {
+    font-size: 30px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+  }
+  h3.ant-typography {
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 18px;
+  }
+  h4.ant-typography {
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    margin: 6px 0 12px;
+  }
+  /* titulo de secao dentro de formulario (ex.: "Contatos") */
+  .ant-form h3.ant-typography, .ant-divider + h3.ant-typography {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    margin: 10px 0 14px;
+  }
+  /* h2 solto usado como titulo de tela */
+  > div > h2:not(.ant-typography), .ant-spin-container > h2:not(.ant-typography) {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: @rotulo;
+    margin-bottom: 18px;
+  }
+  h5.ant-typography {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  .ant-typography-secondary, .ant-typography.ant-typography-secondary { color: @secundario; }
+  .ant-descriptions-item-label { color: @secundario; font-weight: 500; }
+  .ant-descriptions-title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+  .ant-card-head-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .ant-card-small > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title { font-size: 14px; }
+  .ant-form-item-label > label { font-size: 13px; }
+  .ant-table { font-size: 13.5px; }
+  .ant-list-item-meta-title { font-weight: 600; letter-spacing: -0.01em; }
+  .ant-list-item-meta-description { color: @secundario; }
+  .ant-empty-description { color: @terciario; }
+  .ant-statistic-content { font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ant-statistic-title { color: @secundario; font-weight: 500; }
+  .ant-divider-horizontal.ant-divider-with-text { font-weight: 600; font-size: 15px; }
+  .ant-divider { border-top-color: @separador; }
+}
+
+/* ---------- abas viram "segmented control" com pilula que desliza ---------- */
+.ap-pagina .ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav,
+.ant-modal .ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav {
+  margin-bottom: 20px;
+  &::before { display: none; }
+  .ant-tabs-nav-wrap { flex: none; max-width: 100%; }
+  .ant-tabs-nav-list {
+    padding: 2px;
+    border-radius: 9px;
+    background: @preenchimento;
+  }
+  .ant-tabs-tab {
+    position: relative;
+    z-index: 1;
+    margin: 0 !important;
+    padding: 5px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: @rotulo;
+    transition: color .2s ease;
+    .ant-tabs-tab-btn { transition: none; }
+    &:hover { color: @rotulo; }
+    &:hover:not(.ant-tabs-tab-active) .ant-tabs-tab-btn { opacity: .7; }
+  }
+  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: @rotulo;
+    text-shadow: 0 0 .3px currentColor;
+  }
+  .ant-tabs-ink-bar {
+    top: 2px;
+    bottom: 2px !important;
+    height: auto !important;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    z-index: 0;
+    transition: left .32s @mola, width .32s @mola !important;
+  }
+}
+/* conteudo da aba surge ao trocar */
+.ant-tabs-tabpane-active { animation: ap-aparece .32s ease backwards; }
+
+/* ---------- keyframes ---------- */
+@keyframes ap-surge {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ap-cresce {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- entrada de cada tela ---------- */
+.ap-entrada { animation: ap-surge .45s @mola backwards; }
+
+/* linhas de tabela e cartoes aparecem em sequencia */
+.ap-entrada {
+  .ant-table-tbody > tr.ant-table-row,
+  .bd-tabela tbody tr,
+  .ant-list-items > .ant-list-item {
+    animation: ap-surge .42s @mola backwards;
+  }
+  .ant-card,
+  .bd-cartao,
+  .hm-atalho,
+  .bd-coluna,
+  .bd-grupo {
+    animation: ap-cresce .45s @mola backwards;
+  }
+  .ant-form-item { animation: ap-surge .4s @mola backwards; }
+}
+.ap-sequencia(@n) when (@n > 0) {
+  .ap-sequencia((@n - 1));
+  .ap-entrada .ant-table-tbody > tr.ant-table-row:nth-child(@{n}),
+  .ap-entrada .bd-tabela tbody tr:nth-child(@{n}),
+  .ap-entrada .ant-list-items > .ant-list-item:nth-child(@{n}),
+  .ap-entrada .ant-col:nth-child(@{n}) > .ant-card,
+  .ap-entrada .bd-cartao:nth-child(@{n}),
+  .ap-entrada .hm-atalho:nth-child(@{n}),
+  .ap-entrada .bd-coluna:nth-child(@{n}),
+  .ap-entrada .ant-form-item:nth-child(@{n}) {
+    animation-delay: (@n * 0.035s);
+  }
+}
+.ap-sequencia(14);
+
+/* ---------- movimento nos elementos ---------- */
+.ant-table-tbody > tr > td { transition: background-color .15s ease; }
+.ant-card { transition: box-shadow .25s ease, transform .25s @mola; }
+.ant-card-hoverable:hover { transform: translateY(-2px); }
+.ant-menu-item, .ant-menu-submenu-title { transition: background-color .18s ease, color .18s ease !important; }
+.ap-menu .ant-menu-item .ant-menu-item-icon { transition: transform .25s @mola-salto, color .18s ease; }
+.ap-menu .ant-menu-item:hover .ant-menu-item-icon { transform: scale(1.12); }
+.ant-switch-handle { transition: all .28s @mola-salto; }
+.ant-checkbox-inner, .ant-radio-inner { transition: all .2s @mola; }
+.ant-tag { transition: transform .15s ease; }
+.ant-btn .anticon { transition: transform .2s @mola-salto; }
+.ant-btn:hover .anticon-arrow-right, .ant-btn:hover .anticon-right { transform: translateX(2px); }
+.ant-input-affix-wrapper, .ant-select-selector, .ant-picker, .ant-input, .ant-input-number {
+  transition: border-color .2s ease, box-shadow .25s ease, background-color .2s ease !important;
+}
+.ant-collapse-content { transition: height .3s @mola; }
+.ant-pagination-item { transition: background-color .2s ease, color .2s ease, transform .1s ease; }
+.ant-pagination-item:active { transform: scale(.94); }
+
+/* janelas abrem com mola, como no macOS */
+.ant-modal.ant-zoom-enter, .ant-modal.ant-zoom-appear {
+  animation-duration: .34s !important;
+  animation-timing-function: @mola-salto !important;
+}
+.ant-modal.ant-zoom-leave { animation-duration: .18s !important; }
+.ant-modal-mask.ant-fade-enter, .ant-modal-mask.ant-fade-appear { animation-duration: .3s !important; }
+/* menus e listas suspensas */
+.ant-select-dropdown.ant-slide-up-enter, .ant-select-dropdown.ant-slide-up-appear,
+.ant-dropdown.ant-slide-up-enter, .ant-dropdown.ant-slide-up-appear,
+.ant-picker-dropdown.ant-slide-up-enter, .ant-picker-dropdown.ant-slide-up-appear {
+  animation-duration: .22s !important;
+  animation-timing-function: @mola !important;
+}
+.ant-notification-notice { transition: transform .3s @mola; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-entrada, .ap-entrada *, .ant-tabs-tabpane-active {
+    animation: none !important;
+  }
+  .ant-tabs-ink-bar, .ant-card, .ap-menu .ant-menu-item .ant-menu-item-icon { transition: none !important; }
+}
+
 /* ---------- celular ---------- */
 .ap-mobile-menu { display: none !important; }
 @media (max-width: 820px) {

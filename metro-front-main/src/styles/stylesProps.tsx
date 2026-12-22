@@ -57,6 +57,6 @@ export const greenText = {
 
 export const primaryText = {
   style: {
-    color: "#007AFF",
+    color: "#1D1D1F",
   },
 };

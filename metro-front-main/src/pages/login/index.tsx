@@ -131,6 +131,7 @@ const CSS_LOGIN = `
 .lg-titulo { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -.025em; color: #1D1D1F; }
 .lg-sub { text-align: center; color: #6E6E73; font-size: 14px; margin: 4px 0 22px; }
 .lg-seg {
+    position: relative;
     display: flex;
     padding: 2px;
     margin-bottom: 20px;
@@ -149,7 +150,23 @@ const CSS_LOGIN = `
     cursor: pointer;
     transition: background-color .15s ease, box-shadow .15s ease;
 }
-.lg-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05); font-weight: 600; }
+.lg-seg::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05);
+    transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+.lg-seg.admin::before { transform: translateX(100%); }
+.lg-seg button { position: relative; z-index: 1; }
+.lg-seg button.on { text-shadow: 0 0 .3px currentColor; }
+.lg-troca { animation: lg-troca .3s ease backwards; }
+@keyframes lg-troca { from { opacity: 0; transform: translateY(4px); } }
 .lg-aviso {
     margin-bottom: 16px;
     padding: 10px 12px;
@@ -164,7 +181,7 @@ const CSS_LOGIN = `
 .lg-esqueci { display: block; text-align: center; font-size: 13px; }
 .lg-rodape { text-align: center; color: #AEAEB2; font-size: 12px; margin-top: 18px; }
 @keyframes lg-entra { from { opacity: 0; transform: translateY(12px) scale(.98); } }
-@media (prefers-reduced-motion: reduce) { .lg-cartao { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lg-cartao, .lg-troca { animation: none; } .lg-seg::before { transition: none; } }
 `
 
 const Login = () => {
@@ -186,7 +203,7 @@ const Login = () => {
                 <div className="lg-icone"><ThunderboltFilled/></div>
                 <div className="lg-titulo">Entrar na Esteira</div>
                 <div className="lg-sub">Suporte Imobiliário</div>
-                <div className="lg-seg" role="tablist">
+                <div className={`lg-seg${modo === 'administrador' ? ' admin' : ''}`} role="tablist">
                     <button type="button" role="tab" aria-selected={modo === 'usuario'}
                             className={modo === 'usuario' ? 'on' : ''} onClick={() => setModo('usuario')}>
                         Usuário
@@ -197,7 +214,7 @@ const Login = () => {
                     </button>
                 </div>
                 {modo === 'administrador' ? (
-                    <div className="lg-aviso">
+                    <div className="lg-aviso lg-troca">
                         Acesso restrito. Somente administradores podem criar e gerenciar contas de usuários.
                     </div>
                 ) : null}

@@ -202,7 +202,7 @@ const Board: React.FC = () => {
                         {stats.atrasados > 0 ? <> · <span style={{ color: COR.vermelho }}>{stats.atrasados} {stats.atrasados === 1 ? 'atrasado' : 'atrasados'}</span></> : null}
                     </div>
                 </div>
-                <div className="bd-seg" role="tablist">
+                <div className="bd-seg" role="tablist" style={{ ['--i' as any]: ABAS.findIndex(a => a.key === aba), ['--n' as any]: ABAS.length }}>
                     {ABAS.map(a => (
                         <button
                             key={a.key}
@@ -219,7 +219,7 @@ const Board: React.FC = () => {
             </div>
 
             {aba === 'resumo' && (
-                <>
+                <div key="resumo" className="bd-troca">
                     <div className="bd-cartoes">
                         {CARTOES.map(c => {
                             const ativo = statusFilter === c.key;
@@ -273,11 +273,11 @@ const Board: React.FC = () => {
                             },
                         ]}
                     />
-                </>
+                </div>
             )}
 
             {aba === 'detalhado' && (
-                <>
+                <div key="detalhado" className="bd-troca">
                     {Object.entries(groups).map(([flow, items], gi) => {
                         const color = GROUP_COLORS[gi % GROUP_COLORS.length];
                         return (
@@ -369,11 +369,11 @@ const Board: React.FC = () => {
 
                     {Object.keys(groups).length === 0 && !loading && vazio}
                     {legenda}
-                </>
+                </div>
             )}
 
             {aba === 'kanban' && (
-                <>
+                <div key="kanban" className="bd-troca">
                     <div className="bd-kanban">
                         {Object.entries(kanbanColumns).map(([etapa, items], ci) => {
                             const color = GROUP_COLORS[ci % GROUP_COLORS.length];
@@ -423,7 +423,7 @@ const Board: React.FC = () => {
 
                     {Object.keys(kanbanColumns).length === 0 && !loading && vazio}
                     {legenda}
-                </>
+                </div>
             )}
         </Spin>
     );
@@ -465,13 +465,37 @@ const Pessoa: React.FC<{ nome?: string }> = ({ nome }) => {
 
 const CSS_BOARD = `
 .bd-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-.bd-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(120, 120, 128, .12); }
-.bd-seg button {
-    border: 0; background: transparent; height: 28px; padding: 0 16px; border-radius: 7px;
-    font-size: 13px; font-weight: 500; color: #1D1D1F; cursor: pointer;
-    transition: background-color .15s ease, box-shadow .15s ease;
+.bd-seg {
+    position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 2px; border-radius: 9px; background: rgba(120, 120, 128, .12);
 }
-.bd-seg button.on { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05); }
+.bd-seg::before {
+    content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px;
+    width: calc((100% - 4px) / var(--n)); border-radius: 7px; background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .05);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+.bd-seg button {
+    position: relative; z-index: 1; border: 0; background: transparent; height: 28px; padding: 0 18px; border-radius: 7px;
+    font-size: 13px; font-weight: 500; color: #1D1D1F; cursor: pointer; transition: opacity .15s ease;
+}
+.bd-seg button:not(.on):hover { opacity: .65; }
+.bd-seg button.on { text-shadow: 0 0 .3px currentColor; }
+.bd-troca { animation: bd-troca .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes bd-troca { from { opacity: 0; transform: translateY(6px); } }
+.bd-coluna-lista .bd-ficha { animation: bd-troca .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.bd-coluna-lista .bd-ficha:nth-child(2) { animation-delay: .04s; }
+.bd-coluna-lista .bd-ficha:nth-child(3) { animation-delay: .08s; }
+.bd-coluna-lista .bd-ficha:nth-child(4) { animation-delay: .12s; }
+.bd-coluna-lista .bd-ficha:nth-child(n+5) { animation-delay: .16s; }
+.bd-cartao-valor { transition: color .2s ease; }
+.bd-cartao-icone { transition: transform .3s cubic-bezier(.34, 1.36, .64, 1); }
+.bd-cartao:hover .bd-cartao-icone { transform: scale(1.1) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) {
+    .bd-seg::before, .bd-cartao-icone { transition: none; }
+    .bd-troca, .bd-coluna-lista .bd-ficha { animation: none; }
+}
 
 .bd-cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
 .bd-cartao {
