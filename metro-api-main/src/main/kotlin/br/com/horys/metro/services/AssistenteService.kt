@@ -21,12 +21,14 @@ import java.util.concurrent.ConcurrentHashMap
  * 2. Perguntas sobre dados → consulta o banco da Esteira (AssistenteDadosService, só leitura).
  * 3. Perguntas de "como faço" → resources/assistente/topicos.md (passo a passo por tópico).
  * 4. Sem tópico → procura a seção mais parecida em resources/assistente/manual-esteira.md.
- * 5. Sem nada → explica o que sabe fazer e sugere perguntas clicáveis.
+ * 5. Demandas ("pede pro Fulano...") → vira Tarefa, só depois da confirmação (AssistenteDemandasService).
+ * 6. Sem nada → explica o que sabe fazer e sugere perguntas clicáveis.
  */
 @Service
 class AssistenteService(
     private val userService: UserService,
-    private val dados: AssistenteDadosService
+    private val dados: AssistenteDadosService,
+    private val demandas: AssistenteDemandasService
 ) {
     data class Mensagem(val papel: String, val texto: String)
     data class Resposta(val texto: String, val sugestoes: List<String> = emptyList())
@@ -76,6 +78,11 @@ class AssistenteService(
 
     private fun interpretar(texto: String, anteriores: List<Mensagem>, usuario: User): Resposta {
         val p = pergunta(texto)
+        if (p.tem("demanda") && p.palavras.size <= 8 && ':' !in texto && !p.casa(COMO_FAZ) && p.casa(LISTAR_DEMANDAS)) {
+            val daEquipe = usuario.role == User.Role.ADMIN && !p.casa(MEUS)
+            return registrar("demandas:lista", if (daEquipe) demandas.daEquipe() else tarefas(usuario, incluirConcluidas = false))
+        }
+        demandas.responder(texto, anteriores, usuario)?.let { return registrar("demandas", it) }
         if (p.palavras.isEmpty()) return boasVindas(usuario)
 
         // Clique numa sugestão (ou pergunta idêntica a um tópico) vai direto ao tópico.
@@ -475,6 +482,7 @@ class AssistenteService(
     private fun sugestoesPadrao(usuario: User): List<String> = when (usuario.role) {
         User.Role.SECRETARY -> listOf("Como cadastro um cliente?", "Quais são as minhas tarefas pendentes?", "Quais processos estão atrasados?", "Como mando o link de acompanhamento para o cliente?")
         User.Role.PROCESSOR -> listOf("Em que etapa estão os meus processos?", "Quais processos estão atrasados?", "Como avanço um processo para a próxima etapa?", "Quais são as minhas tarefas pendentes?")
+        User.Role.ADMIN -> listOf(AssistenteDemandasService.BOTAO_NOVA, AssistenteDemandasService.BOTAO_EQUIPE, "Quais processos estão atrasados?", "Resumo da Esteira")
         else -> listOf("Quais processos estão atrasados?", "Em que etapa estão os meus processos?", "Quais são as minhas tarefas pendentes?", "Como transformo uma proposta em processo?")
     }
 
@@ -655,6 +663,7 @@ class AssistenteService(
         private val COMO_FAZ = Regex("\\b(como|onde|cade|o que faco|que eu faco|passo a passo|ensina|explica|tem como|da pra|consigo|nao consigo|nao aparece|por que|porque|pq|serve|significa|funciona)\\b")
         private val ACAO = Regex("\\b(cri(ar|o|a|e)|cadastr\\w*|apag\\w*|exclu\\w*|remov\\w*|delet\\w*|edit\\w*|alter\\w*|mud(ar|o|a)|troc(ar|o|a)|transfer\\w*|atribu\\w*|deleg\\w*|lanc(ar|o)|mont(ar|o)|configur\\w*|registr(ar|o)|avanc\\w*|finaliz(ar|o)|conclu(ir|o)|fazer|faco|redefin\\w*|recuper\\w*|esqueci|entrar|sair|mand(ar|o)|envi(ar|o))\\b")
         private val MEUS = Regex("\\b(meu|meus|minha|minhas|comigo)\\b")
+        private val LISTAR_DEMANDAS = Regex("\\b(meu|meus|minha|minhas|equipe|quais|ver|lista|listar|mostra|mostrar|pendentes?|todas|andamento|abertas?|atrasadas?)\\b")
         private val VISAO_GERAL = Regex("\\b(visao geral|como esta a esteira|como estao os processos|situacao geral)\\b")
         private val CLIENTE_NOME = Regex("(?i)\\bclientes?\\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'´`]*(?:\\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'´`]*){0,5})")
 

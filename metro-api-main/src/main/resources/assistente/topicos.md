@@ -198,6 +198,18 @@ Para criar uma tarefa:
 
 A pessoa vê a tarefa na aba **📥 Atribuídas a mim** e no sino de tarefas.
 
+### passar-demanda
+pergunta: Como passo uma demanda pelo assistente?
+palavras: passar demanda, demanda assistente, demanda chat
+perfis: ADMIN
+
+Escreva a demanda aqui no chat, do seu jeito:
+1. Toque em **📝 Passar uma demanda** ou comece com **demanda:**.
+2. Escreva uma por linha, com a pessoa e o prazo. Ex.: "pede pro Fulano revisar o processo 2026-0001 até sexta".
+3. Confira o que eu entendi e toque em **✅ Criar as tarefas**. Para corrigir, escreva a mudança: "a 2 é pra Fulana".
+
+As demandas viram tarefas no menu **✅ Tarefas**. Para acompanhar, pergunte **demandas da equipe**.
+
 ### concluir-transferir-tarefa
 pergunta: Como concluo ou transfiro uma tarefa?
 palavras: concluir tarefa, transferir tarefa, finalizar tarefa, terminar tarefa, passar tarefa, repassar tarefa

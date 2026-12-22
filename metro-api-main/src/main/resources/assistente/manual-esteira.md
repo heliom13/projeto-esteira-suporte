@@ -194,6 +194,7 @@ Cadastro de Passos: Descrição, Prazo em Dias, Exige Documentação do Cliente 
 
 - Abas: **📥 Atribuídas a mim** e **📤 Atribuídas por mim**.
 - **➕ Nova tarefa**: Título (ex.: "Enviar contrato para o cliente"), Descrição (opcional), **Atribuir para** (digite **@** e escolha a pessoa) e Prazo (opcional). Clique em **Atribuir**.
+- **Demandas pelo assistente** (só ADMIN): escreva no chat "demanda: pede pro Fulano revisar o contrato até sexta"; o assistente mostra o que entendeu e só cria as tarefas depois da confirmação. "Demandas da equipe" lista as pendências por pessoa.
 - Em cada tarefa: **Concluir** (marca como Concluída) ou **🔁 Transferir tarefa** (digite @ e escolha o novo responsável, depois **Transferir**).
 - Status: Pendente ou Concluída.
 

@@ -4,6 +4,7 @@ import styled, {keyframes} from "styled-components";
 import {Button, Input, Tooltip} from "antd";
 import {CloseOutlined, DeleteOutlined, SendOutlined} from "@ant-design/icons";
 import api from "../../services/api";
+import {useAuth} from "../../contexts/AuthContext";
 
 /**
  * Assistente de IA da Esteira: boneco flutuante no canto inferior direito.
@@ -25,6 +26,9 @@ const SUGESTOES = [
     "Como avanço um processo para a próxima etapa?",
     "Como apago um processo?",
 ];
+
+// Só administradores passam demandas (mesma regra da tela de Tarefas).
+const SUGESTOES_ADMIN = ["📝 Passar uma demanda", "📋 Demandas da equipe", ...SUGESTOES.slice(0, 3)];
 
 const BOAS_VINDAS =
     "Oi! Eu sou o **Assistente da Esteira**. Posso consultar os dados do sistema (processos, etapas, atrasos, tarefas, clientes) e explicar como fazer qualquer coisa: cadastrar, avançar etapas, registrar imprevistos, remover processos e mais. Qual é a sua dúvida?";
@@ -244,6 +248,8 @@ const Formatado = ({texto}: { texto: string }) => {
 
 export const AssistenteFlutuante = () => {
     const location = useLocation();
+    const {hasAnyRole} = useAuth();
+    const admin = hasAnyRole(["ADMIN"]);
     const [aberto, setAberto] = useState(false);
     const [mostrarBalao, setMostrarBalao] = useState(true);
     const [texto, setTexto] = useState("");
@@ -353,7 +359,7 @@ export const AssistenteFlutuante = () => {
                 <Bolha $minha={false}><Formatado texto={BOAS_VINDAS}/></Bolha>
                 {mensagens.length === 0 && (
                     <Sugestoes>
-                        {SUGESTOES.map((s) => (
+                        {(admin ? SUGESTOES_ADMIN : SUGESTOES).map((s) => (
                             <Sugestao key={s} type="button" onClick={() => enviar(s)}>{s}</Sugestao>
                         ))}
                     </Sugestoes>
@@ -391,7 +397,7 @@ export const AssistenteFlutuante = () => {
                             enviar(texto);
                         }
                     }}
-                    placeholder="Escreva sua dúvida..."
+                    placeholder={admin ? "Escreva sua dúvida ou demanda..." : "Escreva sua dúvida..."}
                     autoSize={{minRows: 1, maxRows: 4}}
                     maxLength={2000}
                     disabled={carregando}
