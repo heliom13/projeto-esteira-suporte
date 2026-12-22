@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useLocation} from "react-router-dom";
 import styled, {keyframes} from "styled-components";
-import {Button, Input, Tooltip} from "antd";
-import {CloseOutlined, DeleteOutlined, SendOutlined} from "@ant-design/icons";
+import {Input, Tooltip} from "antd";
+import {ArrowRightOutlined, CloseOutlined, DeleteOutlined, SendOutlined} from "@ant-design/icons";
 import api from "../../services/api";
 import {useAuth} from "../../contexts/AuthContext";
 
@@ -12,7 +12,9 @@ import {useAuth} from "../../contexts/AuthContext";
  * (back-end: POST /v1/assistente/chat, com base no manual da Esteira).
  */
 
-type Mensagem = { papel: "user" | "assistant"; texto: string; erro?: boolean; sugestoes?: string[] };
+type Mensagem = { papel: "user" | "assistant"; texto: string; erro?: boolean; sugestoes?: string[]; hora?: string };
+
+const agora = () => new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
 
 const PREFIXO_CONVERSA = "assistente-esteira-conversa";
 // A conversa fica presa ao login: outra pessoa na mesma aba não vê o histórico (que pode ter dados de processos).
@@ -31,11 +33,21 @@ const SUGESTOES = [
 const SUGESTOES_ADMIN = ["📝 Passar uma demanda", "📋 Demandas da equipe", ...SUGESTOES.slice(0, 3)];
 
 const BOAS_VINDAS =
-    "Oi! Eu sou o **Assistente da Esteira**. Posso consultar os dados do sistema (processos, etapas, atrasos, tarefas, clientes) e explicar como fazer qualquer coisa: cadastrar, avançar etapas, registrar imprevistos, remover processos e mais. Qual é a sua dúvida?";
+    "Consulto processos, etapas, atrasos, tarefas e clientes, e explico o passo a passo de qualquer tela da Esteira.";
+
+const AZUL_ESCURO = "#2F45C9";
+const MARINHO = "#1d2b7a";
+const GRADIENTE = `linear-gradient(135deg, ${AZUL} 0%, ${AZUL_ESCURO} 100%)`;
 
 const flutuar = keyframes`
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
+`;
+
+const pulsar = keyframes`
+  0% { transform: scale(0.9); opacity: 0.55; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
 `;
 
 const aparecer = keyframes`
@@ -43,9 +55,21 @@ const aparecer = keyframes`
   to { opacity: 1; transform: translateY(0) scale(1); }
 `;
 
-const pontinhos = keyframes`
-  0%, 80%, 100% { opacity: 0.25; }
-  40% { opacity: 1; }
+const entrar = keyframes`
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
+const pular = keyframes`
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+`;
+
+const semMovimento = `
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+    &::before { animation: none !important; }
+  }
 `;
 
 const BotaoBoneco = styled.button`
@@ -53,33 +77,48 @@ const BotaoBoneco = styled.button`
   right: 24px;
   bottom: 24px;
   z-index: 1000;
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  animation: ${flutuar} 3s ease-in-out infinite;
-  filter: drop-shadow(0 6px 14px rgba(71, 98, 234, 0.45));
-  &:hover { animation-play-state: paused; transform: scale(1.06); }
+  animation: ${flutuar} 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 8px 18px rgba(47, 69, 201, 0.45));
+  transition: transform 0.2s ease;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: ${AZUL};
+    animation: ${pulsar} 2.6s ease-out infinite;
+    z-index: -1;
+  }
+  &:hover { animation-play-state: paused; transform: scale(1.07); }
   &:focus-visible { outline: 3px solid #ffd666; outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
+  ${semMovimento}
 `;
 
 const Balao = styled.div`
   position: fixed;
   right: 104px;
-  bottom: 44px;
+  bottom: 40px;
   z-index: 1000;
+  max-width: 220px;
   background: #fff;
-  color: #262626;
-  padding: 8px 12px;
-  border-radius: 12px 12px 2px 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  color: #1f2340;
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px 14px;
+  border: 1px solid #e3e8fb;
+  box-shadow: 0 10px 30px rgba(31, 35, 64, 0.14);
   font-size: 13px;
+  line-height: 1.4;
   pointer-events: none;
-  animation: ${aparecer} 0.3s ease-out;
+  animation: ${aparecer} 0.35s ease-out;
+  strong { color: ${AZUL_ESCURO}; display: block; margin-bottom: 2px; }
+  ${semMovimento}
 `;
 
 const Painel = styled.section`
@@ -87,62 +126,186 @@ const Painel = styled.section`
   right: 24px;
   bottom: 24px;
   z-index: 1001;
-  width: 380px;
+  width: 400px;
   max-width: calc(100vw - 32px);
-  height: 560px;
+  height: 620px;
   max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  border-radius: 20px;
+  border: 1px solid rgba(71, 98, 234, 0.12);
+  box-shadow: 0 24px 60px rgba(31, 35, 64, 0.22), 0 4px 14px rgba(31, 35, 64, 0.08);
   overflow: hidden;
   animation: ${aparecer} 0.25s ease-out;
+  font-family: inherit;
+  ${semMovimento}
+  @media (max-width: 480px) {
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
 `;
 
 const Cabecalho = styled.header`
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  background: ${AZUL};
+  gap: 12px;
+  padding: 16px 14px 16px 16px;
+  background: ${GRADIENTE};
   color: #fff;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -60px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+`;
+
+const AvatarCabecalho = styled.div`
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+  svg { display: block; }
+  &::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #52c41a;
+    border: 2px solid ${AZUL_ESCURO};
+  }
+`;
+
+const Titulo = styled.div`
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  .nome { font-weight: 600; font-size: 15px; letter-spacing: 0.1px; }
+  .status { font-size: 12px; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
+`;
+
+const BotaoCabecalho = styled.button`
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  &:hover { background: rgba(255, 255, 255, 0.16); }
+  &:focus-visible { outline: 2px solid #ffd666; outline-offset: 1px; }
 `;
 
 const Corpo = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 14px;
-  background: #f5f7ff;
+  padding: 18px 16px 12px;
+  background: linear-gradient(180deg, #f7f8fe 0%, #eef1fb 100%);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d1f5 transparent;
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb { background: #c9d1f5; border-radius: 3px; }
+`;
+
+const Inicio = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 8px 2px;
+  animation: ${entrar} 0.35s ease-out;
+  h3 { margin: 8px 0 4px; font-size: 17px; font-weight: 600; color: #1f2340; }
+  p { margin: 0; font-size: 13px; color: #5b6180; line-height: 1.5; max-width: 300px; }
+  ${semMovimento}
+`;
+
+const Linha = styled.div<{ $minha: boolean }>`
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  justify-content: ${(p) => (p.$minha ? "flex-end" : "flex-start")};
+  animation: ${entrar} 0.25s ease-out;
+  ${semMovimento}
+`;
+
+const MiniAvatar = styled.div`
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 18px;
+  svg { display: block; }
+`;
+
+const Coluna = styled.div<{ $minha: boolean }>`
+  display: flex;
+  flex-direction: column;
+  align-items: ${(p) => (p.$minha ? "flex-end" : "flex-start")};
+  max-width: 82%;
+  min-width: 0;
 `;
 
 const Bolha = styled.div<{ $minha: boolean; $erro?: boolean }>`
-  align-self: ${(p) => (p.$minha ? "flex-end" : "flex-start")};
-  max-width: 85%;
-  padding: 9px 12px;
-  border-radius: ${(p) => (p.$minha ? "14px 14px 2px 14px" : "14px 14px 14px 2px")};
-  background: ${(p) => (p.$minha ? AZUL : p.$erro ? "#fff1f0" : "#fff")};
-  color: ${(p) => (p.$minha ? "#fff" : p.$erro ? "#a8071a" : "#262626")};
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 10px 14px;
+  border-radius: ${(p) => (p.$minha ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
+  background: ${(p) => (p.$minha ? GRADIENTE : p.$erro ? "#fff4f2" : "#fff")};
+  color: ${(p) => (p.$minha ? "#fff" : p.$erro ? "#a8071a" : "#2a2e45")};
+  border: 1px solid ${(p) => (p.$minha ? "transparent" : p.$erro ? "#ffccc7" : "#e6eaf7")};
+  box-shadow: ${(p) => (p.$minha ? "0 4px 12px rgba(47, 69, 201, 0.25)" : "0 2px 6px rgba(31, 35, 64, 0.05)")};
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
-  p { margin: 0 0 6px; }
+  p { margin: 0 0 8px; }
   p:last-child { margin-bottom: 0; }
-  ol, ul { margin: 4px 0 6px; padding-left: 20px; }
-  li { margin-bottom: 3px; }
+  strong { font-weight: 600; color: ${(p) => (p.$minha ? "#fff" : MARINHO)}; }
+  ol, ul { margin: 4px 0 8px; padding-left: 20px; }
+  ol:last-child, ul:last-child { margin-bottom: 0; }
+  li { margin-bottom: 4px; padding-left: 2px; }
+  li::marker { color: ${AZUL}; font-weight: 600; }
+`;
+
+const Hora = styled.span`
+  margin: 4px 6px 0;
+  font-size: 11px;
+  color: #9aa0bb;
 `;
 
 const Digitando = styled.div`
-  align-self: flex-start;
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: #fff;
-  border-radius: 14px 14px 14px 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e6eaf7;
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 2px 6px rgba(31, 35, 64, 0.05);
+  margin-bottom: 18px;
   span {
     display: inline-block;
     width: 7px;
@@ -150,37 +313,110 @@ const Digitando = styled.div`
     margin: 0 2px;
     border-radius: 50%;
     background: ${AZUL};
-    animation: ${pontinhos} 1.2s infinite ease-in-out;
+    animation: ${pular} 1.2s infinite ease-in-out;
   }
-  span:nth-child(2) { animation-delay: 0.2s; }
-  span:nth-child(3) { animation-delay: 0.4s; }
+  span:nth-child(2) { animation-delay: 0.15s; }
+  span:nth-child(3) { animation-delay: 0.3s; }
+  @media (prefers-reduced-motion: reduce) { span { animation: none; opacity: 0.7; } }
+`;
+
+const Sugestoes = styled.div<{ $lista?: boolean }>`
+  display: flex;
+  flex-direction: ${(p) => (p.$lista ? "column" : "row")};
+  flex-wrap: wrap;
+  gap: ${(p) => (p.$lista ? "8px" : "6px")};
+  padding-left: ${(p) => (p.$lista ? "0" : "36px")};
+  animation: ${entrar} 0.3s ease-out;
+  ${semMovimento}
 `;
 
 const Sugestao = styled.button`
-  align-self: flex-start;
-  border: 1px solid ${AZUL};
+  border: 1px solid #d9e0fb;
   background: #fff;
-  color: ${AZUL};
-  border-radius: 14px;
-  padding: 5px 12px;
-  font-size: 13px;
+  color: ${AZUL_ESCURO};
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
   text-align: left;
-  &:hover { background: ${AZUL}; color: #fff; }
+  transition: all 0.15s ease;
+  &:hover { background: ${AZUL}; border-color: ${AZUL}; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(71, 98, 234, 0.25); }
+  &:focus-visible { outline: 2px solid ${AZUL}; outline-offset: 2px; }
 `;
 
-const Sugestoes = styled.div`
+const CartaoSugestao = styled.button`
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e3e8fb;
+  border-radius: 14px;
+  background: #fff;
+  color: #2a2e45;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(31, 35, 64, 0.04);
+  transition: all 0.15s ease;
+  .texto { flex: 1; }
+  .seta { color: #b4bce0; font-size: 12px; transition: transform 0.15s ease, color 0.15s ease; }
+  &:hover { border-color: ${AZUL}; box-shadow: 0 6px 16px rgba(71, 98, 234, 0.15); transform: translateY(-1px); }
+  &:hover .seta { color: ${AZUL}; transform: translateX(3px); }
+  &:focus-visible { outline: 2px solid ${AZUL}; outline-offset: 2px; }
 `;
 
 const Rodape = styled.form`
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-top: 1px solid #f0f0f0;
+  padding: 10px 12px 8px;
   background: #fff;
+  border-top: 1px solid #eef0f8;
+`;
+
+const CaixaTexto = styled.div<{ $foco: boolean }>`
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 22px;
+  background: #f5f7fd;
+  border: 1px solid ${(p) => (p.$foco ? AZUL : "#e3e8fb")};
+  box-shadow: ${(p) => (p.$foco ? "0 0 0 3px rgba(71, 98, 234, 0.12)" : "none")};
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  textarea.ant-input {
+    padding: 6px 0 !important;
+    background: transparent;
+    font-size: 14px;
+    resize: none;
+    box-shadow: none !important;
+  }
+`;
+
+const BotaoEnviar = styled.button`
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: ${GRADIENTE};
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(47, 69, 201, 0.3);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  &:hover:not(:disabled) { transform: scale(1.06); }
+  &:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+  &:focus-visible { outline: 2px solid #ffd666; outline-offset: 2px; }
+`;
+
+const Dica = styled.div`
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: #a3a9c4;
 `;
 
 /** Mascote: atendente com headset, nas cores da Suporte. */
@@ -248,12 +484,13 @@ const Formatado = ({texto}: { texto: string }) => {
 
 export const AssistenteFlutuante = () => {
     const location = useLocation();
-    const {hasAnyRole} = useAuth();
+    const {hasAnyRole, user} = useAuth();
     const admin = hasAnyRole(["ADMIN"]);
     const [aberto, setAberto] = useState(false);
     const [mostrarBalao, setMostrarBalao] = useState(true);
     const [texto, setTexto] = useState("");
     const [carregando, setCarregando] = useState(false);
+    const [foco, setFoco] = useState(false);
     const [mensagens, setMensagens] = useState<Mensagem[]>(() => {
         try {
             Object.keys(sessionStorage)
@@ -271,7 +508,8 @@ export const AssistenteFlutuante = () => {
     }, [mensagens]);
 
     useEffect(() => {
-        fimRef.current?.scrollIntoView({behavior: "smooth"});
+        // Sem conversa, a tela inicial fica no topo; com conversa, desce até a última mensagem.
+        if (mensagens.length || carregando) fimRef.current?.scrollIntoView({behavior: "smooth"});
     }, [mensagens, carregando, aberto]);
 
     useEffect(() => {
@@ -282,7 +520,7 @@ export const AssistenteFlutuante = () => {
     const enviar = async (pergunta: string) => {
         const limpa = pergunta.trim();
         if (!limpa || carregando) return;
-        const novas: Mensagem[] = [...mensagens, {papel: "user", texto: limpa}];
+        const novas: Mensagem[] = [...mensagens, {papel: "user", texto: limpa, hora: agora()}];
         setMensagens(novas);
         setTexto("");
         setCarregando(true);
@@ -293,24 +531,27 @@ export const AssistenteFlutuante = () => {
                 .map(({papel, texto}) => ({papel, texto}));
             const {data} = await api.post("/assistente/chat", {mensagens: historico, pagina: location.pathname});
             const sugestoes = Array.isArray(data.sugestoes) ? data.sugestoes.filter((x: unknown) => typeof x === "string").slice(0, 4) : [];
-            setMensagens((atual) => [...atual, {papel: "assistant", texto: data.resposta, sugestoes}]);
+            setMensagens((atual) => [...atual, {papel: "assistant", texto: data.resposta, sugestoes, hora: agora()}]);
         } catch (e: any) {
             const msg = e?.response?.data?.message
                 || (e?.isNetworkError
                     ? "Sem conexão com o servidor. Verifique a internet e tente de novo."
                     : "Não consegui responder agora. Tente de novo em instantes.");
-            setMensagens((atual) => [...atual, {papel: "assistant", texto: msg, erro: true}]);
+            setMensagens((atual) => [...atual, {papel: "assistant", texto: msg, erro: true, hora: agora()}]);
         } finally {
             setCarregando(false);
         }
     };
 
     const ultima = mensagens[mensagens.length - 1];
+    const primeiroNome = (user?.name || "").trim().split(" ")[0];
 
     if (!aberto) {
         return (
             <>
-                {mostrarBalao && <Balao>Precisa de ajuda? Clique em mim!</Balao>}
+                {mostrarBalao && (
+                    <Balao><strong>Precisa de ajuda?</strong>Clique em mim e pergunte o que quiser sobre a Esteira.</Balao>
+                )}
                 <Tooltip title="Assistente da Esteira" placement="left">
                     <BotaoBoneco
                         type="button"
@@ -320,7 +561,7 @@ export const AssistenteFlutuante = () => {
                             setMostrarBalao(false);
                         }}
                     >
-                        <Boneco/>
+                        <Boneco tamanho={68}/>
                     </BotaoBoneco>
                 </Tooltip>
             </>
@@ -330,45 +571,57 @@ export const AssistenteFlutuante = () => {
     return (
         <Painel role="dialog" aria-label="Assistente da Esteira">
             <Cabecalho>
-                <Boneco tamanho={36}/>
-                <div style={{flex: 1, lineHeight: 1.2}}>
-                    <div style={{fontWeight: 600}}>Assistente da Esteira</div>
-                    <div style={{fontSize: 12, opacity: 0.85}}>Consulta seus processos e tira dúvidas</div>
-                </div>
+                <AvatarCabecalho><Boneco tamanho={42}/></AvatarCabecalho>
+                <Titulo>
+                    <div className="nome">Assistente da Esteira</div>
+                    <div className="status">Online · responde na hora</div>
+                </Titulo>
                 {mensagens.length > 0 && (
-                    <Tooltip title="Limpar conversa">
-                        <Button
-                            type="text"
-                            aria-label="Limpar conversa"
-                            icon={<DeleteOutlined style={{color: "#fff"}}/>}
-                            onClick={() => setMensagens([])}
-                        />
+                    <Tooltip title="Nova conversa">
+                        <BotaoCabecalho type="button" aria-label="Limpar conversa" onClick={() => setMensagens([])}>
+                            <DeleteOutlined/>
+                        </BotaoCabecalho>
                     </Tooltip>
                 )}
                 <Tooltip title="Fechar">
-                    <Button
-                        type="text"
-                        aria-label="Fechar o assistente"
-                        icon={<CloseOutlined style={{color: "#fff"}}/>}
-                        onClick={() => setAberto(false)}
-                    />
+                    <BotaoCabecalho type="button" aria-label="Fechar o assistente" onClick={() => setAberto(false)}>
+                        <CloseOutlined/>
+                    </BotaoCabecalho>
                 </Tooltip>
             </Cabecalho>
 
             <Corpo aria-live="polite">
-                <Bolha $minha={false}><Formatado texto={BOAS_VINDAS}/></Bolha>
                 {mensagens.length === 0 && (
-                    <Sugestoes>
-                        {(admin ? SUGESTOES_ADMIN : SUGESTOES).map((s) => (
-                            <Sugestao key={s} type="button" onClick={() => enviar(s)}>{s}</Sugestao>
-                        ))}
-                    </Sugestoes>
+                    <>
+                        <Inicio>
+                            <Boneco tamanho={54}/>
+                            <h3>Olá{primeiroNome ? `, ${primeiroNome}` : ""}! Como posso ajudar?</h3>
+                            <p>{BOAS_VINDAS}</p>
+                        </Inicio>
+                        <Sugestoes $lista>
+                            {(admin ? SUGESTOES_ADMIN : SUGESTOES).map((s) => (
+                                <CartaoSugestao key={s} type="button" onClick={() => enviar(s)}>
+                                    <span className="texto">{s}</span>
+                                    <ArrowRightOutlined className="seta"/>
+                                </CartaoSugestao>
+                            ))}
+                        </Sugestoes>
+                    </>
                 )}
-                {mensagens.map((m, i) => (
-                    <Bolha key={i} $minha={m.papel === "user"} $erro={m.erro}>
-                        {m.papel === "user" ? m.texto : <Formatado texto={m.texto}/>}
-                    </Bolha>
-                ))}
+                {mensagens.map((m, i) => {
+                    const minha = m.papel === "user";
+                    return (
+                        <Linha key={i} $minha={minha}>
+                            {!minha && <MiniAvatar><Boneco tamanho={28}/></MiniAvatar>}
+                            <Coluna $minha={minha}>
+                                <Bolha $minha={minha} $erro={m.erro}>
+                                    {minha ? m.texto : <Formatado texto={m.texto}/>}
+                                </Bolha>
+                                {m.hora && <Hora>{m.hora}</Hora>}
+                            </Coluna>
+                        </Linha>
+                    );
+                })}
                 {!carregando && ultima?.papel === "assistant" && !!ultima.sugestoes?.length && (
                     <Sugestoes aria-label="Perguntas sugeridas">
                         {ultima.sugestoes.map((s) => (
@@ -377,7 +630,10 @@ export const AssistenteFlutuante = () => {
                     </Sugestoes>
                 )}
                 {carregando && (
-                    <Digitando aria-label="O assistente está escrevendo"><span/><span/><span/></Digitando>
+                    <Linha $minha={false}>
+                        <MiniAvatar><Boneco tamanho={28}/></MiniAvatar>
+                        <Digitando aria-label="O assistente está escrevendo"><span/><span/><span/></Digitando>
+                    </Linha>
                 )}
                 <div ref={fimRef}/>
             </Corpo>
@@ -388,30 +644,30 @@ export const AssistenteFlutuante = () => {
                     enviar(texto);
                 }}
             >
-                <Input.TextArea
-                    value={texto}
-                    onChange={(e) => setTexto(e.target.value)}
-                    onPressEnter={(e) => {
-                        if (!e.shiftKey) {
-                            e.preventDefault();
-                            enviar(texto);
-                        }
-                    }}
-                    placeholder={admin ? "Escreva sua dúvida ou demanda..." : "Escreva sua dúvida..."}
-                    autoSize={{minRows: 1, maxRows: 4}}
-                    maxLength={2000}
-                    disabled={carregando}
-                    aria-label="Sua pergunta"
-                />
-                <Button
-                    type="primary"
-                    htmlType="submit"
-                    icon={<SendOutlined/>}
-                    loading={carregando}
-                    disabled={!texto.trim()}
-                    aria-label="Enviar pergunta"
-                    style={{background: AZUL, borderColor: AZUL}}
-                />
+                <CaixaTexto $foco={foco}>
+                    <Input.TextArea
+                        bordered={false}
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                        onFocus={() => setFoco(true)}
+                        onBlur={() => setFoco(false)}
+                        onPressEnter={(e) => {
+                            if (!e.shiftKey) {
+                                e.preventDefault();
+                                enviar(texto);
+                            }
+                        }}
+                        placeholder={admin ? "Escreva sua dúvida ou demanda..." : "Escreva sua dúvida..."}
+                        autoSize={{minRows: 1, maxRows: 4}}
+                        maxLength={2000}
+                        disabled={carregando}
+                        aria-label="Sua pergunta"
+                    />
+                    <BotaoEnviar type="submit" disabled={!texto.trim() || carregando} aria-label="Enviar pergunta">
+                        <SendOutlined/>
+                    </BotaoEnviar>
+                </CaixaTexto>
+                <Dica>Enter envia · Shift+Enter quebra linha</Dica>
             </Rodape>
         </Painel>
     );
