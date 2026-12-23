@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 import {Button, Form, Input, Typography} from 'antd'
-import {LockOutlined, MailOutlined, ThunderboltFilled} from '@ant-design/icons'
+import {LockOutlined, MailOutlined} from '@ant-design/icons'
+import {SuporteCasa} from '../../components/brand/SuporteLogo'
 import {Link, useNavigate} from 'react-router-dom'
 import onNotification from '../../components/notification/notification'
 import {useAuth} from '../../contexts/AuthContext'
@@ -200,7 +201,7 @@ const Login = () => {
         <div className="lg-pagina">
             <style>{CSS_LOGIN}</style>
             <div className="lg-cartao">
-                <div className="lg-icone"><ThunderboltFilled/></div>
+                <div className="lg-icone"><SuporteCasa/></div>
                 <div className="lg-titulo">Entrar na Esteira</div>
                 <div className="lg-sub">Suporte Imobiliário</div>
                 <div className={`lg-seg${modo === 'administrador' ? ' admin' : ''}`} role="tablist">

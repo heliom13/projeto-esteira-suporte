@@ -48,4 +48,31 @@ export const SuporteLogo = ({altura = 54, cor = '#ffffff'}: { altura?: number; c
     </svg>
 )
 
+/**
+ * So o simbolo da Suporte (a casa com o pino), sem o nome: o mesmo desenho do
+ * logo acima, num quadro quadrado, para usar como icone (ex.: abertura do login).
+ * O traco e mais grosso que no logo porque o icone e pequeno.
+ */
+export const SuporteCasa = ({tamanho = 34, traco = 24}: { tamanho?: number; traco?: number }) => (
+    <svg
+        viewBox="-25 -8 432 448"
+        width={tamanho}
+        height={tamanho}
+        role="img"
+        aria-label="Suporte Imobiliário"
+        style={{display: 'block'}}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={traco}
+        strokeLinecap="butt"
+        strokeLinejoin="miter"
+    >
+        <path d="M15 147 V423 H357 V150"/>
+        <path d="M15 147 L186 40 L204 51"/>
+        <path d="M335 137 L357 150"/>
+        <path d="M278 203 L221.9 106.8 A65 65 0 1 1 334.1 106.8 Z"/>
+        <path d="M252 88 L274 120 L367 70"/>
+    </svg>
+)
+
 export default SuporteLogo
