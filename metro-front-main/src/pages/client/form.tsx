@@ -4,7 +4,7 @@ import {buttonProps} from "../../components/button";
 import {rowProps} from "../../utils/FormUtils";
 import {required, validateMessages} from "../../utils/ValidatorFields";
 import {MaskedInput} from "antd-mask-input";
-import {cpf} from "cpf-cnpj-validator";
+import {cpf} from "../../utils/documentos";
 import onNotification from "../../components/notification/notification";
 import {useNavigate, useParams} from "react-router-dom";
 import {ClientService} from "../../services/client";

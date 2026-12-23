@@ -39,7 +39,6 @@ class SecurityConfig(
             .antMatchers("/v1/processes/sellers/**").permitAll()
             .antMatchers("/v1/processes/properties/**").permitAll()
             .antMatchers("/v1/processes/external/**").permitAll()
-            .antMatchers("/file/**").permitAll()
             .antMatchers("/swagger-ui/**").permitAll()
             .antMatchers("/swagger-ui.html").permitAll()
             .antMatchers("/v3/api-docs/**").permitAll()

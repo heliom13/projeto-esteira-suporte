@@ -1,7 +1,7 @@
 import {Button, Col, Form, Input, Radio, Row, Spin, Typography} from "antd";
 import {MaskedInput} from "antd-mask-input";
 import {useForm} from "antd/lib/form/Form";
-import {cnpj, cpf} from "cpf-cnpj-validator";
+import {cnpj, cpf} from "../../utils/documentos";
 import React, {useCallback, useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {buttonProps} from "../../components/button";

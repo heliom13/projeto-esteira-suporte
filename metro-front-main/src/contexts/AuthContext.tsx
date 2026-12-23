@@ -78,6 +78,8 @@ export const AuthProvider = ({children}: AuthType) => {
             Cookies.set(TOKEN, token, {
                 expires: 1,
                 path: "/",
+                secure: true,
+                sameSite: "strict",
             });
         } else {
             localStorage.setItem("token", "");

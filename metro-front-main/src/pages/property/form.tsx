@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {Button, Col, Divider, Form, Input, InputNumber, Radio, Row, Select, Spin, Typography,} from "antd";
-import {cnpj, cpf} from "cpf-cnpj-validator";
+import {cnpj, cpf} from "../../utils/documentos";
 import {buttonProps} from "../../components/button";
 import {rowProps} from "../../utils/FormUtils";
 import {required, validateMessages,} from "../../utils/ValidatorFields";

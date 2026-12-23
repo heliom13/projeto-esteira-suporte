@@ -1,13 +1,10 @@
 # ===== Etapa 1: build do React =====
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 WORKDIR /app
 
-# A URL do backend precisa existir no momento do build (CRA injeta em build-time)
+# A URL do backend precisa existir no momento do build (o Vite injeta em build-time)
 ARG REACT_APP_API_URL=http://localhost:8080
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
-# Nao falhar o build por causa de warnings do ESLint
-ENV CI=false
-ENV GENERATE_SOURCEMAP=false
 
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
