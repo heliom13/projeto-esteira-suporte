@@ -47,6 +47,11 @@ const LoginForm = ({redirectTo}: {redirectTo: string}) => {
                         message: 'Servidor sem resposta',
                         description: 'Não foi possível falar com o servidor. Verifique sua internet e tente novamente.',
                     })
+                } else if (status === 403 && error.response.data?.code === 'PENDING_APPROVAL') {
+                    onNotification('warning', {
+                        message: 'Conta aguardando aprovação',
+                        description: 'Seu cadastro foi recebido. Você poderá entrar assim que um administrador aprovar.',
+                    })
                 } else if (status >= 500) {
                     onNotification('error', {
                         message: 'Erro no servidor',
@@ -90,11 +95,14 @@ const LoginForm = ({redirectTo}: {redirectTo: string}) => {
             <Link to="/redefinir-senha" className="lg-esqueci">
                 Esqueci a senha
             </Link>
+            <Link to="/criar-conta" className="lg-esqueci" style={{marginTop: 10}}>
+                Não tem conta? <b>Criar conta</b>
+            </Link>
         </Form>
     )
 }
 
-const CSS_LOGIN = `
+export const CSS_LOGIN = `
 .lg-pagina {
     min-height: 100%;
     display: flex;
@@ -216,7 +224,7 @@ const Login = () => {
                 </div>
                 {modo === 'administrador' ? (
                     <div className="lg-aviso lg-troca">
-                        Acesso restrito. Somente administradores podem criar e gerenciar contas de usuários.
+                        Acesso restrito. Somente administradores podem aprovar e gerenciar contas de usuários.
                     </div>
                 ) : null}
                 <LoginForm key={modo} redirectTo={modo === 'usuario' ? '/' : '/usuarios'}/>

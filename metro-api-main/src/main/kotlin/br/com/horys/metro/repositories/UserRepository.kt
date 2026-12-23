@@ -10,5 +10,7 @@ interface UserRepository : JpaRepository<User, Long> {
     fun findByUsername(username: String?): Optional<User>
     fun findByUsernameAndEmail(username: String?, email: String?): Optional<User>
     fun findByUsernameIn(usernames: MutableList<String>): List<User>
+    fun findByPendingApprovalTrueOrderByIdAsc(): List<User>
+    fun countByPendingApprovalTrue(): Long
     fun findAllByIdNot(id: Long): List<User>
 }

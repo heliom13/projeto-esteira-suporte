@@ -338,6 +338,25 @@ Na tela de login:
 
 Se o link expirar, peça outro.
 
+### criar-conta
+pergunta: Como crio minha própria conta?
+palavras: criar minha conta, me cadastrar, fazer cadastro, criar login, criar meu login, aguardando aprovacao, conta pendente
+perfis:
+
+Na tela de login:
+1. Clique em **Criar conta**.
+2. Preencha Nome, E-mail, **Banco que opera**, Senha (mínimo 8 caracteres) e repita a senha.
+3. Clique em **Criar conta** e aguarde: a entrada é liberada quando um administrador aprovar.
+
+### aprovar-usuario
+pergunta: Como aprovo quem criou a própria conta?
+palavras: aprovar usuario, aprovar conta, aprovar cadastro, liberar usuario, liberar cadastro, recusar cadastro, usuario pendente
+perfis: ADMIN
+
+1. Abra o menu **👥 Usuários**. Quem está esperando aparece no topo, em **Aguardando aprovação**.
+2. Escolha o **Tipo** da pessoa e clique em **Aprovar**. Ela já pode entrar.
+3. Se não reconhecer a pessoa, clique em **Recusar**: o cadastro é apagado.
+
 ### login-demora
 pergunta: O sistema está demorando para entrar, é normal?
 palavras: demor, lento, lerdo, carregando, nao carrega, conectando ao servidor, travando, demora para entrar
@@ -363,9 +382,9 @@ pergunta: Como cadastro um usuário novo?
 palavras: cadastr usuario, novo usuario, criar usuario, criar conta, novo funcionario, dar acesso, liberar acesso
 perfis: ADMIN
 
-Só administradores criam contas:
+A pessoa pode criar a própria conta em **Criar conta**, na tela de login, e você aprova em **👥 Usuários**. Para cadastrar você mesmo:
 1. Menu **👥 Usuários** → **Cadastrar**.
-2. Preencha Nome, Login, **Tipo** (perfil: ADMIN, ANALYST, PROCESSOR ou SECRETARY) e Email.
+2. Preencha Nome, Login, **Tipo** (perfil: ADMIN, ANALYST, PROCESSOR ou SECRETARY), **Banco que opera** (Bancos Privados ou Caixa, opcional) e Email.
 3. Salve.
 
 Para a pessoa criar a própria senha, ela usa **Esqueci a senha** na tela de login com o e-mail cadastrado.
@@ -376,7 +395,7 @@ palavras: editar usuario, mudar perfil, alterar perfil, excluir usuario, remover
 perfis: ADMIN
 
 Menu **👥 Usuários**:
-- **Editar**: muda Nome, Login, Tipo (perfil) e Email → **Atualizar**.
+- **Editar**: muda Nome, Login, Tipo (perfil), Banco que opera e Email → **Atualizar**.
 - **Excluir**: confirme em **Sim, excluir**.
 
 ### logs-acesso

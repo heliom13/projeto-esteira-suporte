@@ -280,7 +280,7 @@ class AssistenteDadosService(
     }
 
     fun listarUsuarios(): Map<String, Any?> = mapOf(
-        "usuarios" to jdbc.queryForList("select name, role from users order by name", MapSqlParameterSource())
+        "usuarios" to jdbc.queryForList("select name, role from users where pending_approval is null order by name", MapSqlParameterSource())
             .map { mapOf("nome" to it["name"], "perfil" to it["role"]) }
     )
 

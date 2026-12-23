@@ -25,11 +25,21 @@ data class User(
     @JsonIgnore
     val password: String = "",
     @Enumerated(EnumType.STRING)
-    val role: Role = SECRETARY
+    val role: Role = SECRETARY,
+    // Tipo de banco que o correspondente opera (vazio = não informado).
+    @Enumerated(EnumType.STRING)
+    val bankType: BankType? = null,
+    // true = criou a propria conta e aguarda um administrador. Vazio = liberado
+    // (usuarios anteriores a este campo e os cadastrados por administrador).
+    val pendingApproval: Boolean? = null
 ) {
 
     enum class Role {
         ADMIN, SECRETARY, ANALYST, PROCESSOR
+    }
+
+    enum class BankType {
+        PRIVADOS, CAIXA
     }
 
     companion object {

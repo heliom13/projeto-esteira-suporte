@@ -33,6 +33,7 @@ class SecurityConfig(
             .disable()
             .authorizeRequests()
             .antMatchers(HttpMethod.POST, "/v1/users/forgot-password").permitAll()
+            .antMatchers(HttpMethod.POST, "/v1/users/signup").permitAll()
             .antMatchers(HttpMethod.POST, "/v1/users/reset-password").permitAll()
             .antMatchers(HttpMethod.GET, "/v1/users/basic").permitAll()
             .antMatchers("/v1/processes/clients/**").permitAll()

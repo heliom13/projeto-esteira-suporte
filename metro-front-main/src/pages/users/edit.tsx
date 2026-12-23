@@ -7,6 +7,7 @@ import FormItem from 'antd/lib/form/FormItem';
 import api from "../../services/api";
 import {required, validateMessages2} from "../../utils/ValidatorFields";
 import {rowProps} from "../../utils/FormUtils";
+import {bankTypeOptions} from "../../utils/bankTypes";
 import {OptionValue} from "../../utils/Fields";
 import onNotification from "../../components/notification/notification";
 
@@ -23,7 +24,8 @@ const Edit = () => {
         name: string
         username: string,
         role: string,
-        email: string
+        email: string,
+        bankType?: string | null
     };
     const [loading, setLoading] = useState(false)
 
@@ -53,7 +55,8 @@ const Edit = () => {
                 name: data.name,
                 username: data.username,
                 role: data.role.value,
-                email: data.email
+                email: data.email,
+                bankType: data.bankType ?? null
             }
 
             api
@@ -125,6 +128,11 @@ const Edit = () => {
                                     PROCESSO
                                 </Option>
                             </Select>
+                        </FormItem>
+                    </Col>
+                    <Col xs={16} sm={8} md={8} lg={8}>
+                        <FormItem colon={false} label="Banco que opera" name="bankType">
+                            <Select allowClear placeholder="Selecione" options={bankTypeOptions}/>
                         </FormItem>
                     </Col>
                     <Col xs={16} sm={8} md={8} lg={8}>

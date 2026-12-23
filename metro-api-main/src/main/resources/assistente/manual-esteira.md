@@ -27,7 +27,7 @@ Vocabulário:
 - A mensagem "Conectando ao servidor, isso pode levar alguns segundos..." é normal: o servidor pode estar "acordando" e levar até cerca de 1 minuto no primeiro acesso do dia.
 - "E-mail ou senha incorretos": confira o e-mail e a senha (maiúsculas importam na senha).
 - **Esqueci a senha**: na tela de login clique em **Esqueci a senha**, digite o e-mail e clique em **Enviar link**. Chega um e-mail com um link válido por **30 minutos**; nele você digita a **Nova senha**, confirma e clica em **Salvar**. Depois, faça o login normalmente. Se o link expirar ("Link inválido ou expirado"), peça outro.
-- Contas de usuário só são criadas por **administradores** (menu Usuários). Quem não tem conta deve pedir a um administrador.
+- **Criar conta**: na tela de login clique em **Criar conta**, preencha Nome, E-mail, Banco que opera, Senha (mínimo 8 caracteres) e repita a senha. A entrada só é liberada depois que um **administrador** aprova. Administradores também podem cadastrar pessoas no menu Usuários.
 - **Sair**: item **🚪 Sair** no menu lateral.
 - Por segurança, a sessão expira depois de um tempo; aí o sistema volta sozinho para a tela de login.
 
@@ -209,9 +209,10 @@ Escolha um cliente em "Selecione ou pesquise um cliente..." para ver a pasta de 
 
 ## 17. Usuários — menu 👥 Usuários (só ADMIN)
 
-- Lista com Nome, Login, Email, Permissão e Ações; filtro por nome e por tipo.
-- **Cadastrar**: Nome, Login, Tipo (perfil: ADMIN, ANALYST, PROCESSOR ou SECRETARY) e Email.
+- Lista com Nome, Login, Email, Permissão, Banco que opera e Ações; filtro por nome e por tipo.
+- **Cadastrar**: Nome, Login, Tipo (perfil: ADMIN, ANALYST, PROCESSOR ou SECRETARY), **Banco que opera** (Bancos Privados ou Caixa, opcional) e Email.
 - **Editar**: muda os mesmos dados; **Atualizar** salva.
+- **Aguardando aprovação**: aparece no topo quando alguém criou a própria conta. Escolha o **Tipo** e clique em **Aprovar**, ou em **Recusar** para apagar o cadastro.
 - **Excluir**: pede confirmação "Sim, excluir".
 - **Logs**: mostra quem entrou e quando (Nome, E-mail, Data/Hora do login).
 Para alguém criar a própria senha ou recuperar o acesso, use "Esqueci a senha" na tela de login.

@@ -3,6 +3,7 @@ import {useCallback, useState} from 'react'
 import api from "../../services/api";
 import {required, validateMessages2} from "../../utils/ValidatorFields";
 import {rowProps} from "../../utils/FormUtils";
+import {bankTypeOptions} from "../../utils/bankTypes";
 import onNotification from "../../components/notification/notification";
 import {useNavigate} from "react-router-dom";
 
@@ -21,46 +22,31 @@ const CreateUsers = () => {
                 username: data.username,
                 role: data.role.value,
                 email: data.email,
+                bankType: data.bankType ?? null,
                 password: data.username + '#@123'
             }
 
-            if (data.role.value === 'ADMIN') {
-                api
-                    .post('users/admin', body)
-                    .then(() => {
-                        form.resetFields()
-                        setLoading(false)
-                        message.success('Senha alterada com sucesso')
-                    })
-                    .catch((error) => {
-                        const title = error.response.data.title
-                        const messageError =
-                            error.response.data.userMessage || error.response.data.detail
-                        message.error(`${title}: ${messageError}`)
-                        setLoading(false)
-                    })
-            } else {
-                api
-                    .post('users/basic', body)
-                    .then(() => {
-                        form.resetFields()
-                        setLoading(false)
-                        onNotification("success", {
-                            message: "Sucesso",
-                            description: "Salvo com sucesso",
-                        });
-                        navigate("/usuarios");
-                    })
-                    .catch((error) => {
-                        const title = error.response.data.title
-                        const messageError =
-                            error.response.data.userMessage || error.response.data.detail
-                        message.error(`${title}: ${messageError}`)
-                        setLoading(false)
-                    })
-            }
+            setLoading(true)
+            api
+                .post(data.role.value === 'ADMIN' ? 'users/admin' : 'users/basic', body)
+                .then(() => {
+                    form.resetFields()
+                    onNotification("success", {
+                        message: "Sucesso",
+                        description: "Salvo com sucesso",
+                    });
+                    navigate("/usuarios");
+                })
+                .catch((error) => {
+                    const response = error.response?.data
+                    message.error(
+                        response?.userMessage || response?.detail || response?.message
+                        || 'Não foi possível cadastrar o usuário. Tente novamente.'
+                    )
+                })
+                .finally(() => setLoading(false))
         },
-        [form]
+        [form, navigate]
     )
 
     return (
@@ -111,6 +97,11 @@ const CreateUsers = () => {
                                     PROCESSO
                                 </Option>
                             </Select>
+                        </FormItem>
+                    </Col>
+                    <Col xs={16} sm={8} md={8} lg={8}>
+                        <FormItem colon={false} label="Banco que opera" name="bankType">
+                            <Select allowClear placeholder="Selecione" options={bankTypeOptions}/>
                         </FormItem>
                     </Col>
                     <Col xs={16} sm={8} md={8} lg={8}>

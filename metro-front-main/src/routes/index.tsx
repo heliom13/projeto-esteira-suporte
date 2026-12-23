@@ -23,6 +23,7 @@ import ExternalSale from "../pages/externalProcess";
 import ExternalProcessProperty from "../pages/externalProperty";
 import ExternalSaleSeller from "../pages/externalSeller";
 import Login from "../pages/login";
+import Signup from "../pages/login/signup";
 import PrivateRoute from "./privateRoute";
 import Home from "../pages/home";
 import ForgotOrResetPassword from "../pages/login/forgotOrReset";
@@ -50,6 +51,7 @@ export default function AppRoutes() {
         <BrowserRouter>
             <Routes>
                 <Route path="login" element={<Login/>}/>
+                <Route path="criar-conta" element={<Signup/>}/>
                 <Route path="redefinir-senha" element={<ForgotOrResetPassword/>}/>
 
                 <Route path="external" element={<MobileLayout/>}>

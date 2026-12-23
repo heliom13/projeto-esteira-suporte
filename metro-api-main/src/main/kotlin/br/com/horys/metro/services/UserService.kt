@@ -2,6 +2,7 @@ package br.com.horys.metro.services
 
 import br.com.horys.metro.controllers.requests.CreateUserRequest
 import br.com.horys.metro.controllers.requests.ListUserRequest
+import br.com.horys.metro.controllers.requests.SignupRequest
 import br.com.horys.metro.controllers.requests.UpdateUserRequest
 import br.com.horys.metro.controllers.requests.UserRequest
 import br.com.horys.metro.controllers.response.UserResponse
@@ -79,6 +80,8 @@ class UserService(
     }
 
     fun create(request: UserRequest): User {
+        requireUnique(request.email, request.username)
+
         return userRepository.save(
             User(
                 name = request.name,
@@ -86,9 +89,48 @@ class UserService(
                 username = request.username,
                 id = null,
                 password = bCryptPasswordEncoder.encode(request.password),
-                role = User.Role.SECRETARY
+                role = request.role,
+                bankType = request.bankType
             )
         )
+    }
+
+    fun signup(request: SignupRequest) {
+        // Rota publica: o teto evita que alguem encha o banco com cadastros falsos.
+        if (userRepository.countByPendingApprovalTrue() >= MAX_PENDING)
+            throw BusinessException("Há muitos cadastros aguardando aprovação. Fale com um administrador.")
+
+        val email = request.email.trim().lowercase()
+        requireUnique(email, email)
+
+        userRepository.save(
+            User(
+                name = request.name.trim(),
+                email = email,
+                username = email,
+                password = bCryptPasswordEncoder.encode(request.password),
+                role = User.Role.SECRETARY,
+                bankType = request.bankType,
+                pendingApproval = true
+            )
+        )
+    }
+
+    fun findPending(): List<UserResponse> = userRepository.findByPendingApprovalTrueOrderByIdAsc().map {
+        UserResponse(
+            id = it.id!!,
+            name = it.name,
+            username = it.username,
+            email = it.email,
+            role = it.role,
+            bankType = it.bankType
+        )
+    }
+
+    fun approve(id: Long, role: User.Role) {
+        val user = findById(id)
+        if (user.pendingApproval != true) throw BusinessException("Este usuário já foi aprovado.")
+        userRepository.save(user.copy(role = role, pendingApproval = null))
     }
 
     fun findAll(request: ListUserRequest, page: Pageable): List<UserResponse> {
@@ -110,7 +152,8 @@ class UserService(
                     id = it.id!!,
                     username = it.username,
                     email = it.email,
-                    role = it.role
+                    role = it.role,
+                    bankType = it.bankType
                 )
             }
 
@@ -129,6 +172,9 @@ class UserService(
     ): Array<Predicate> {
         val predicates: MutableList<Predicate> = ArrayList()
 
+        // Quem ainda aguarda aprovacao nao aparece na lista nem como responsavel.
+        predicates.add(builder.isNull(user.get<Boolean>("pendingApproval")))
+
         if (request.name?.isNotBlank() == true)
             predicates.add(
                 builder.like(
@@ -146,11 +192,7 @@ class UserService(
     fun executeAdmin(request: CreateUserRequest): UserResponse {
         try {
 
-            userRepository.findByEmailIgnoreCase(request.email)
-                .ifPresent { throw BusinessException("Já existe um usuário com o mesmo email!") }
-
-            userRepository.findByUsername(request.username)
-                .ifPresent { throw BusinessException("Já existe um usuário com o mesmo login!") }
+            requireUnique(request.email, request.username)
 
 
             request.password = bCryptPasswordEncoder.encode(request.password)
@@ -161,7 +203,8 @@ class UserService(
                 name = userInserted.name,
                 username = userInserted.username,
                 email = userInserted.email,
-                role = userInserted.role
+                role = userInserted.role,
+                bankType = userInserted.bankType
             )
         } catch (ex: Exception) {
             throw ex
@@ -186,12 +229,22 @@ class UserService(
                 name = updateUserRequest.name,
                 username = updateUserRequest.username,
                 email = updateUserRequest.email,
-                role = User.Role.valueOf(updateUserRequest.role)
+                role = User.Role.valueOf(updateUserRequest.role),
+                bankType = updateUserRequest.bankType
             )
         )
     }
 
+    private fun requireUnique(email: String, username: String) {
+        userRepository.findByEmailIgnoreCase(email)
+            .ifPresent { throw BusinessException("Já existe um usuário com o mesmo email!") }
+
+        userRepository.findByUsername(username)
+            .ifPresent { throw BusinessException("Já existe um usuário com o mesmo login!") }
+    }
+
     companion object {
+        private const val MAX_PENDING = 50
         private const val USER_NOT_FOUND_MESSAGE = "user not found"
     }
 }

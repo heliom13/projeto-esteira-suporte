@@ -7,6 +7,7 @@ class UserResponse(
     val name: String,
     val username: String,
     val email: String,
-    val role: User.Role
+    val role: User.Role,
+    val bankType: User.BankType? = null
 ) {
 }

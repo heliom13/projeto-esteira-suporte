@@ -10,9 +10,11 @@ import br.com.horys.metro.repositories.LoginLogRepository
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.authentication.DisabledException
 import org.springframework.security.authentication.LockedException
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
+import org.springframework.security.core.AuthenticationException
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import java.time.LocalDateTime
@@ -45,13 +47,34 @@ class JWTAuthenticationFilter(
             val token = UsernamePasswordAuthenticationToken(creds.email, creds.password)
             val auth = authenticationManager.authenticate(token)
             loginAttemptService.registrarSucesso(email)
+            // Conferido so depois da senha certa, para nao revelar a situacao da conta.
+            if ((auth.principal as UserDetailsImpl).getUser().pendingApproval == true) {
+                throw DisabledException("Conta aguardando aprovacao")
+            }
             return auth
         } catch (e: LockedException) {
+            throw e
+        } catch (e: DisabledException) {
             throw e
         } catch (e: Exception) {
             loginAttemptService.registrarFalha(email)
             throw UsernameNotFoundException("")
         }
+    }
+
+    override fun unsuccessfulAuthentication(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        failed: AuthenticationException
+    ) {
+        if (failed is DisabledException) {
+            response.status = HttpServletResponse.SC_FORBIDDEN
+            response.contentType = "application/json"
+            response.characterEncoding = "UTF-8"
+            response.writer.write(ObjectMapper().writeValueAsString(mapOf("code" to "PENDING_APPROVAL")))
+            return
+        }
+        super.unsuccessfulAuthentication(request, response, failed)
     }
 
     override fun successfulAuthentication(

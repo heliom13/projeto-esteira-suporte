@@ -14,7 +14,8 @@ data class CreateUserRequest(
     @field:NotBlank
     val email: String,
     @field:NotNull
-    val role: String
+    val role: String,
+    val bankType: User.BankType? = null
 ) {
     fun toModel(): User {
         return User(
@@ -22,7 +23,8 @@ data class CreateUserRequest(
             username = username,
             password = password,
             email = email,
-            role = User.Role.valueOf(role)
+            role = User.Role.valueOf(role),
+            bankType = bankType
         )
     }
 }

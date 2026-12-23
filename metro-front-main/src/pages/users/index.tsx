@@ -4,6 +4,8 @@ import {DeleteOutlined, EditOutlined} from '@ant-design/icons'
 import {useNavigate} from "react-router-dom";
 import api from "../../services/api";
 import {rowProps} from "../../utils/FormUtils";
+import PendingUsers from "./pending";
+import {bankTypeLabel} from "../../utils/bankTypes";
 
 const FormItem = Form.Item
 const {Option} = Select
@@ -14,6 +16,7 @@ type UserProps = {
     username: string
     email: string
     role: string
+    bankType?: string | null
 }
 
 const Users = () => {
@@ -50,6 +53,11 @@ const Users = () => {
                 return <span>{roleTranslations[r] || r}</span>;
             }
 
+        },
+        {
+            title: 'Banco que opera',
+            dataIndex: 'bankType',
+            render: bankTypeLabel
         },
         {
             title: 'Ações',
@@ -126,6 +134,7 @@ const Users = () => {
     return (
         <Spin tip="Carregando..." spinning={loading}>
             <h1>Usuários</h1>
+            <PendingUsers onApproved={fetchData}/>
             <Form layout="vertical" onFinish={search} form={form}>
                 <Row {...rowProps}>
                     <Col xs={16} sm={10} md={6} lg={4}>

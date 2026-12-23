@@ -30,7 +30,7 @@ class AssistenteDemandasService(
     private val dados: AssistenteDadosService
 ) {
     fun responder(texto: String, anteriores: List<Mensagem>, usuario: User): Resposta? {
-        val pessoas = userRepository.findAll().filter { it.id != null }.map { Pessoa(it.id!!, it.name.trim(), it.username) }
+        val pessoas = userRepository.findAll().filter { it.id != null && it.pendingApproval != true }.map { Pessoa(it.id!!, it.name.trim(), it.username) }
         val parser = DemandaParser(pessoas, pessoas.firstOrNull { it.id == usuario.id }, hoje())
         val ultima = anteriores.lastOrNull()?.takeIf { it.papel == "assistant" }?.texto ?: ""
         val norm = DemandaParser.normalizar(texto)
